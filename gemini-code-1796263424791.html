@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ElectroMag Lab — Electricidad y Magnetismo</title>
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --accent: #0284c7;
+      --surface: rgba(255, 255, 255, 0.94);
+      --border: #bfdbfe;
+      --text: #0f172a;
+      --muted: #475569;
+      --ok: #15803d;
+      --warn: #b45309;
+      --danger: #b91c1c;
+      --radius: 14px;
+      --shadow: 0 8px 24px rgba(30, 64, 175, 0.10);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      /* Fondo azul claro con rayitos (patrón SVG + degradado celeste) */
+      background-color: #dbeafe;
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg stroke='%233b82f6' stroke-opacity='0.28' stroke-width='1.5' stroke-linejoin='round'%3E%3Cpath d='M26 10 L15 30 L24 30 L18 46 L35 24 L25 24 Z' fill='%2360a5fa' fill-opacity='0.20'/%3E%3Cpath d='M72 50 L63 66 L70 66 L65 80 L80 61 L71 61 Z' fill='%2338bdf8' fill-opacity='0.22'/%3E%3C/g%3E%3C/svg%3E"),
+        linear-gradient(135deg, #e0f2fe 0%, #dbeafe 50%, #bae6fd 100%);
+      background-attachment: fixed;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 55%, #0284c7 100%);
+      color: #fff;
+      padding: 1.4rem 1.25rem 1.1rem;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.2);
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: clamp(1.5rem, 3vw, 2.1rem);
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      font-size: 0.95rem;
+      opacity: 0.92;
+      margin-top: 0.25rem;
+    }
+
+    nav.tabs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.55rem;
+      padding: 0.9rem 1rem;
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--primary-dark);
+      padding: 0.55rem 1rem;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      background: #eff6ff;
+      border-color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.28);
+    }
+
+    main {
+      max-width: 1180px;
+      margin: 1.5rem auto 2.5rem;
+      padding: 0 1rem;
+    }
+
+    .module {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .module.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      gap: 1.2rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.2rem;
+    }
+
+    .card h2 {
+      font-size: 1.15rem;
+      color: var(--primary-dark);
+      margin-bottom: 0.75rem;
+      border-bottom: 2px solid #e0f2fe;
+      padding-bottom: 0.4rem;
+    }
+
+    .card h3 {
+      font-size: 1rem;
+      color: var(--primary);
+      margin: 0.6rem 0 0.4rem;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.8rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    input[type="number"],
+    input[type="text"],
+    select {
+      padding: 0.45rem 0.6rem;
+      border: 1px solid #93c5fd;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+
+    button.action-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 0.5rem 0.95rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: background 0.18s;
+    }
+
+    button.action-btn:hover {
+      background: var(--primary-dark);
+    }
+
+    button.action-btn.secondary {
+      background: #e0f2fe;
+      color: var(--primary-dark);
+      border: 1px solid #93c5fd;
+    }
+
+    button.action-btn.secondary:hover {
+      background: #bae6fd;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 0.7rem;
+      margin-top: 0.8rem;
+    }
+
+    .metric {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 10px;
+      padding: 0.65rem 0.8rem;
+    }
+
+    .metric .label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: block;
+    }
+
+    .metric .value {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+    }
+
+    .alert {
+      padding: 0.7rem 0.9rem;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-top: 0.75rem;
+      border: 1px solid transparent;
+    }
+
+    .alert.ok {
+      background: #dcfce7;
+      color: var(--ok);
+      border-color: #86efac;
+    }
+
+    .alert.warn {
+      background: #fef3c7;
+      color: var(--warn);
+      border-color: #fcd34d;
+    }
+
+    .alert.danger {
+      background: #fee2e2;
+      color: var(--danger);
+      border-color: #fca5a5;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin-top: 0.6rem;
+    }
+
+    th, td {
+      padding: 0.55rem 0.7rem;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+    }
+
+    th {
+      background: #eff6ff;
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    tr:hover td {
+      background: #f8fafc;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    .quiz-item {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 0.9rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .quiz-feedback {
+      margin-top: 0.45rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1rem;
+      color: var(--primary-dark);
+      font-size: 0.85rem;
+      opacity: 0.85;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>⚡ ElectroMag Lab</h1>
+    <p>Laboratorio Interactivo de Electricidad y Magnetismo · Ingeniería Industrial</p>
+  </header>
+
+  <nav class="tabs" aria-label="Navegación principal">
+    <button class="tab-btn active" onclick="switchTab('mod1', this)">1. Corriente Eléctrica</button>
+    <button class="tab-btn" onclick="switchTab('mod2', this)">2. Resistividad y Conductividad</button>
+    <button class="tab-btn" onclick="switchTab('mod3', this)">3. Magnetismo y Materiales</button>
+    <button class="tab-btn" onclick="switchTab('mod4', this)">4. Integrador Industrial</button>
+  </nav>
+
+  <main>
+    <!-- ==================== MÓDULO 1 ==================== -->
+    <section id="mod1" class="module active">
+      <div class="card">
+        <h2>1.1 Simulador de Flujo de Electrones y Corriente Convencional</h2>
+        <div class="controls">
+          <div class="control-group">
+            <label for="m1Volt">Voltaje V: <span id="m1VoltVal">12</span> V</label>
+            <input type="range" id="m1Volt" min="1" max="48" step="1" value="12" oninput="updateMod1Sim()" />
+          </div>
+          <div class="control-group">
+            <label for="m1Res">Resistencia R: <span id="m1ResVal">6</span> Ω</label>
+            <input type="range" id="m1Res" min="1" max="50" step="1" value="6" oninput="updateMod1Sim()" />
+          </div>
+          <div class="control-group">
+            <label for="m1Mode">Visualización</label>
+            <select id="m1Mode" onchange="updateMod1Sim()">
+              <option value="both">Electrones (e⁻) y Corriente (I)</option>
+              <option value="electrons">Solo Electrones (e⁻)</option>
+              <option value="conventional">Solo Corriente Convencional (I)</option>
+            </select>
+          </div>
+        </div>
+        <canvas id="canvasFlow" width="900" height="210"></canvas>
+        <div class="btn-row">
+          <button class="action-btn" id="btnToggleFlow" onclick="toggleFlow()">Pausar</button>
+        </div>
+        <div class="metrics">
+          <div class="metric"><span class="label">Corriente I = V / R</span><span class="value" id="m1CurrOut">2.00 A</span></div>
+          <div class="metric"><span class="label">Potencia P = V · I</span><span class="value" id="m1PowOut">24.00 W</span></div>
+          <div class="metric"><span class="label">Flujo de Electrones</span><span class="value">Derecha (−) → Izquierda (+)</span></div>
+          <div class="metric"><span class="label">Corriente Convencional</span><span class="value">Izquierda (+) → Derecha (−)</span></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>1.2 Ley de Ohm, Densidad J y Velocidad de Arrastre v<sub>d</sub></h2>
+          <div class="controls">
+            <div class="control-group">
+              <label for="ohmV">Voltaje (V)</label>
+              <input type="number" id="ohmV" value="24" step="0.5" oninput="calcOhmDrift()" />
+            </div>
+            <div class="control-group">
+              <label for="ohmR">Resistencia (Ω)</label>
+              <input type="number" id="ohmR" value="4" min="0.01" step="0.1" oninput="calcOhmDrift()" />
+            </div>
+            <div class="control-group">
+              <label for="ohmA">Área sección A (mm²)</label>
+              <input type="number" id="ohmA" value="2.5" min="0.1" step="0.1" oninput="calcOhmDrift()" />
+            </div>
+            <div class="control-group">
+              <label for="ohmN">Portadores n (×10²⁸ m⁻³)</label>
+              <input type="number" id="ohmN" value="8.49" min="0.1" step="0.1" oninput="calcOhmDrift()" />
+            </div>
+          </div>
+          <div class="metrics">
+            <div class="metric"><span class="label">Corriente I</span><span class="value" id="outOhmI">-</span></div>
+            <div class="metric"><span class="label">Densidad J</span><span class="value" id="outOhmJ">-</span></div>
+            <div class="metric"><span class="label">Velocidad v<sub>d</sub></span><span class="value" id="outOhmVd">-</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>1.3 Calculadora de Potencia y Consumo Eléctrico</h2>
+          <div class="controls">
+            <div class="control-group">
+              <label for="powV">Voltaje (V)</label>
+              <input type="number" id="powV" value="220" step="1" oninput="calcPower()" />
+            </div>
+            <div class="control-group">
+              <label for="powI">Corriente (A)</label>
+              <input type="number" id="powI" value="10" step="0.5" oninput="calcPower()" />
+            </div>
+            <div class="control-group">
+              <label for="powH">Horas de operación</label>
+              <input type="number" id="powH" value="8" min="0" step="0.5" oninput="calcPower()" />
+            </div>
+            <div class="control-group">
+              <label for="powCost">Tarifa ($/kWh)</label>
+              <input type="number" id="powCost" value="2.5" min="0" step="0.1" oninput="calcPower()" />
+            </div>
+          </div>
+          <div class="metrics">
+            <div class="metric"><span class="label">Potencia</span><span class="value" id="outPowW">-</span></div>
+            <div class="metric"><span class="label">Energía</span><span class="value" id="outPowKwh">-</span></div>
+            <div class="metric"><span class="label">Costo estimado</span><span class="value" id="outPowCost">-</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>1.4 Curva Característica I-V (Óhmicos vs. No Óhmicos)</h2>
+        <div class="controls">
+          <div class="control-group">
+            <label for="ivRes">Resistencia óhmica R: <span id="ivResVal">5</span> Ω</label>
+            <input type="range" id="ivRes" min="1" max="20" step="0.5" value="5" oninput="drawIVCurve()" />
+          </div>
+        </div>
+        <canvas id="canvasIV" width="900" height="290"></canvas>
+      </div>
+
+      <div class="card">
+        <h2>1.5 Ejercicios Interactivos</h2>
+        <div class="quiz-item">
+          <p><strong>Problema 1:</strong> Un motor monofásico de 220 V consume 5.5 A durante 4 horas. ¿Cuánta energía consume en kWh?</p>
+          <div class="btn-row">
+            <input type="number" id="q1" step="0.01" placeholder="Respuesta (kWh)" />
+            <button class="action-btn" onclick="checkQuiz(1, 4.84, 0.05)">Verificar</button>
+          </div>
+          <div class="quiz-feedback" id="fb1"></div>
+        </div>
+        <div class="quiz-item">
+          <p><strong>Problema 2:</strong> Un cable de cobre de área 4 mm² transporta 16 A. ¿Cuál es su densidad de corriente J en A/mm²?</p>
+          <div class="btn-row">
+            <input type="number" id="q2" step="0.01" placeholder="Respuesta (A/mm²)" />
+            <button class="action-btn" onclick="checkQuiz(2, 4.0, 0.05)">Verificar</button>
+          </div>
+          <div class="quiz-feedback" id="fb2"></div>
+        </div>
+        <div class="quiz-item">
+          <p><strong>Problema 3:</strong> Una resistencia calefactora industrial de 25 Ω se conecta a 125 V. ¿Qué potencia disipa en Watts?</p>
+          <div class="btn-row">
+            <input type="number" id="q3" step="0.1" placeholder="Respuesta (W)" />
+            <button class="action-btn" onclick="checkQuiz(3, 625, 1)">Verificar</button>
+          </div>
+          <div class="quiz-feedback" id="fb3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MÓDULO 2 ==================== -->
+    <section id="mod2" class="module">
+      <div class="card">
+        <h2>2.1 Calculadora Geométrica y Visualizador 2D del Conductor</h2>
+        <div class="controls">
+          <div class="control-group">
+            <label for="m2Mat">Material</label>
+            <select id="m2Mat" onchange="updateMod2()">
+              <option value="cu">Cobre (Cu)</option>
+              <option value="al">Aluminio (Al)</option>
+              <option value="ag">Plata (Ag)</option>
+              <option value="fe">Hierro (Fe)</option>
+              <option value="ni">Nicromo (Ni-Cr)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="m2Len">Longitud L: <span id="m2LenVal">50</span> m</label>
+            <input type="range" id="m2Len" min="1" max="200" step="1" value="50" oninput="updateMod2()" />
+          </div>
+          <div class="control-group">
+            <label for="m2Dia">Diámetro d: <span id="m2DiaVal">2.0</span> mm</label>
+            <input type="range" id="m2Dia" min="0.5" max="10" step="0.1" value="2.0" oninput="updateMod2()" />
+          </div>
+          <div class="control-group">
+            <label for="m2Temp">Temperatura T: <span id="m2TempVal">25</span> °C</label>
+            <input type="range" id="m2Temp" min="-40" max="200" step="1" value="25" oninput="updateMod2()" />
+          </div>
+        </div>
+        <canvas id="canvasWire" width="900" height="200"></canvas>
+        <div class="metrics">
+          <div class="metric"><span class="label">Resistividad ρ(T)</span><span class="value" id="m2RhoOut">-</span></div>
+          <div class="metric"><span class="label">Conductividad σ</span><span class="value" id="m2SigOut">-</span></div>
+          <div class="metric"><span class="label">Área transversal A</span><span class="value" id="m2AreaOut">-</span></div>
+          <div class="metric"><span class="label">Resistencia R</span><span class="value" id="m2ResOut">-</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2.2 Comparador Gráfico: Resistividad vs. Temperatura</h2>
+        <canvas id="canvasRhoTemp" width="900" height="280"></canvas>
+      </div>
+
+      <div class="card">
+        <h2>2.3 Base de Datos Filtrable de Materiales Eléctricos</h2>
+        <div class="controls">
+          <div class="control-group">
+            <label for="matSearch">Buscar material</label>
+            <input type="text" id="matSearch" placeholder="Ej. Cobre, Silicio..." oninput="renderMaterialsTable()" />
+          </div>
+          <div class="control-group">
+            <label for="matCat">Categoría</label>
+            <select id="matCat" onchange="renderMaterialsTable()">
+              <option value="all">Todas</option>
+              <option value="Conductor">Conductores</option>
+              <option value="Aleación">Aleaciones</option>
+              <option value="Semiconductor">Semiconductores</option>
+              <option value="Aislante">Aislantes</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Material</th>
+                <th>Categoría</th>
+                <th>ρ₀ a 20 °C (Ω·m)</th>
+                <th>α (°C⁻¹)</th>
+                <th>Uso Industrial</th>
+              </tr>
+            </thead>
+            <tbody id="matTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MÓDULO 3 ==================== -->
+    <section id="mod3" class="module">
+      <div class="card">
+        <h2>3.1 Simulador de Líneas de Campo Magnético y Brújula Interactiva</h2>
+        <p style="font-size:0.88rem;color:var(--muted);margin-bottom:0.7rem;">
+          Mueve el cursor (o el dedo en pantalla táctil) sobre el lienzo para explorar la dirección del campo <strong>B</strong> con la brújula.
+        </p>
+        <div class="controls">
+          <div class="control-group">
+            <label for="magType">Fuente magnética</label>
+            <select id="magType" onchange="drawMagneticField()">
+              <option value="bar">Imán de Barra</option>
+              <option value="horseshoe">Imán de Herradura</option>
+              <option value="electro">Electroimán (Solenoide)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="magCurr">Intensidad / Corriente: <span id="magCurrVal">5</span> A</label>
+            <input type="range" id="magCurr" min="1" max="10" step="1" value="5" oninput="drawMagneticField()" />
+          </div>
+          <div class="control-group">
+            <label for="magPol">Polaridad</label>
+            <select id="magPol" onchange="drawMagneticField()">
+              <option value="1">Normal (N → S)</option>
+              <option value="-1">Invertida (S → N)</option>
+            </select>
+          </div>
+        </div>
+        <canvas id="canvasMagField" width="900" height="320"></canvas>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>3.2 Simulador de Toroide Magnético</h2>
+          <div class="controls">
+            <div class="control-group">
+              <label for="torN">Espiras N</label>
+              <input type="number" id="torN" value="400" min="10" oninput="updateToroidSim()" />
+            </div>
+            <div class="control-group">
+              <label for="torI">Corriente I (A)</label>
+              <input type="number" id="torI" value="2.5" step="0.1" oninput="updateToroidSim()" />
+            </div>
+            <div class="control-group">
+              <label for="torR">Radio medio r (cm)</label>
+              <input type="number" id="torR" value="8" min="1" step="0.5" oninput="updateToroidSim()" />
+            </div>
+            <div class="control-group">
+              <label for="torMu">Permeabilidad relativa μᵣ</label>
+              <input type="number" id="torMu" value="500" min="1" oninput="updateToroidSim()" />
+            </div>
+          </div>
+          <canvas id="canvasToroid" width="440" height="220"></canvas>
+          <div class="metrics">
+            <div class="metric"><span class="label">Campo H</span><span class="value" id="torHOut">-</span></div>
+            <div class="metric"><span class="label">Densidad B</span><span class="value" id="torBOut">-</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>3.3 Ciclo de Histéresis, Dominios y Temperatura de Curie</h2>
+          <div class="controls">
+            <div class="control-group">
+              <label for="hysMat">Material ferromagnético</label>
+              <select id="hysMat" onchange="drawHysteresisAndDomains()">
+                <option value="soft">Acero al Silicio (Blando)</option>
+                <option value="hard">Acero al Carbono (Duro)</option>
+                <option value="ferrite">Ferrita Mn-Zn</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label for="hysH">Campo aplicado H: <span id="hysHVal">40</span> %</label>
+              <input type="range" id="hysH" min="-100" max="100" step="2" value="40" oninput="drawHysteresisAndDomains()" />
+            </div>
+            <div class="control-group">
+              <label for="hysT">Temperatura T: <span id="hysTVal">25</span> °C</label>
+              <input type="range" id="hysT" min="20" max="900" step="10" value="25" oninput="drawHysteresisAndDomains()" />
+            </div>
+          </div>
+          <canvas id="canvasHys" width="440" height="220"></canvas>
+          <div id="alertCurie" class="alert ok">Estado ferromagnético estable.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>3.4 Comparador de Materiales Magnéticos y Aplicaciones Industriales</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tipo</th>
+                <th>Permeabilidad μᵣ</th>
+                <th>Ejemplos</th>
+                <th>Aplicaciones Industriales</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Diamagnético</strong></td>
+                <td>&lt; 1 (≈ 0.99999)</td>
+                <td>Cobre, Bismuto, Agua</td>
+                <td>Levitación magnética pasiva, blindaje de precisión</td>
+              </tr>
+              <tr>
+                <td><strong>Paramagnético</strong></td>
+                <td>&gt; 1 (≈ 1.00002)</td>
+                <td>Aluminio, Platino, Oxígeno</td>
+                <td>Sensores de oxígeno paramagnéticos en procesos</td>
+              </tr>
+              <tr>
+                <td><strong>Ferromagnético Blando</strong></td>
+                <td>500 – 100,000</td>
+                <td>Acero al silicio, Ferrita, Permalloy</td>
+                <td>Núcleos de transformadores, estatores, electroimanes</td>
+              </tr>
+              <tr>
+                <td><strong>Ferromagnético Duro</strong></td>
+                <td>Alta remanencia Bᵣ</td>
+                <td>NdFeB, Alnico, Samario-Cobalto</td>
+                <td>Motores síncronos, frenos magnéticos, separadores</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MÓDULO 4 ==================== -->
+    <section id="mod4" class="module">
+      <div class="card">
+        <h2>4. Integrador Industrial: Diseño de Bobina Toroidal</h2>
+        <p style="font-size:0.9rem;color:var(--muted);margin-bottom:0.9rem;">
+          Conecta los módulos anteriores: selecciona el conductor y su temperatura (Módulo 2), la alimentación eléctrica (Módulo 1) y el núcleo magnético (Módulo 3) para validar tu diseño.
+        </p>
+
+        <div class="grid-3">
+          <div>
+            <h3>Conductor y Geometría (Mód. 2)</h3>
+            <div class="control-group">
+              <label for="m4Cond">Conductor</label>
+              <select id="m4Cond" onchange="updateMod4()">
+                <option value="cu">Cobre (Cu)</option>
+                <option value="al">Aluminio (Al)</option>
+                <option value="ag">Plata (Ag)</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label for="m4Dia">Diámetro hilo d (mm)</label>
+              <input type="number" id="m4Dia" value="1.2" min="0.2" max="6" step="0.1" oninput="updateMod4()" />
+            </div>
+            <div class="control-group">
+              <label for="m4Temp">Temperatura operación (°C)</label>
+              <input type="number" id="m4Temp" value="65" min="-20" max="850" step="5" oninput="updateMod4()" />
+            </div>
+            <div class="control-group">
+              <label for="m4N">Número de espiras N</label>
+              <input type="number" id="m4N" value="300" min="10" max="5000" step="10" oninput="updateMod4()" />
+            </div>
+          </div>
+
+          <div>
+            <h3>Alimentación Eléctrica (Mód. 1)</h3>
+            <div class="control-group">
+              <label for="m4Volt">Voltaje DC de fuente (V)</label>
+              <input type="number" id="m4Volt" value="12" min="1" max="240" step="1" oninput="updateMod4()" />
+            </div>
+            <div class="control-group">
+              <label for="m4Rm">Radio medio toroide Rₘ (cm)</label>
+              <input type="number" id="m4Rm" value="6" min="2" max="40" step="0.5" oninput="updateMod4()" />
+            </div>
+            <div class="control-group">
+              <label for="m4CoreR">Radio sección núcleo a (cm)</label>
+              <input type="number" id="m4CoreR" value="1.5" min="0.5" max="10" step="0.1" oninput="updateMod4()" />
+            </div>
+            <div class="control-group">
+              <label for="m4Hours">Horas / día</label>
+              <input type="number" id="m4Hours" value="10" min="1" max="24" step="1" oninput="updateMod4()" />
+            </div>
+          </div>
+
+          <div>
+            <h3>Núcleo Magnético (Mód. 3)</h3>
+            <div class="control-group">
+              <label for="m4Core">Material del núcleo</label>
+              <select id="m4Core" onchange="updateMod4()">
+                <option value="silicon">Acero al Silicio (μᵣ=2000, Bsat=1.8 T)</option>
+                <option value="ferrite">Ferrita Mn-Zn (μᵣ=1500, Bsat=0.45 T)</option>
+                <option value="permalloy">Permalloy (μᵣ=8000, Bsat=0.8 T)</option>
+                <option value="air">Núcleo de Aire (μᵣ=1)</option>
+              </select>
+            </div>
+            <canvas id="canvasMod4" width="320" height="210" style="margin-top:0.6rem;"></canvas>
+          </div>
+        </div>
+
+        <div class="metrics">
+          <div class="metric"><span class="label">Longitud del alambre</span><span class="value" id="m4LenOut">-</span></div>
+          <div class="metric"><span class="label">Resistencia R(T)</span><span class="value" id="m4ROut">-</span></div>
+          <div class="metric"><span class="label">Corriente I</span><span class="value" id="m4IOut">-</span></div>
+          <div class="metric"><span class="label">Densidad J</span><span class="value" id="m4JOut">-</span></div>
+          <div class="metric"><span class="label">Pérdida Joule P</span><span class="value" id="m4POut">-</span></div>
+          <div class="metric"><span class="label">Campo H</span><span class="value" id="m4HOut">-</span></div>
+          <div class="metric"><span class="label">Densidad B</span><span class="value" id="m4BOut">-</span></div>
+          <div class="metric"><span class="label">Inductancia L</span><span class="value" id="m4LOut">-</span></div>
+          <div class="metric"><span class="label">Energía U = ½LI²</span><span class="value" id="m4UOut">-</span></div>
+          <div class="metric"><span class="label">Consumo diario</span><span class="value" id="m4EOut">-</span></div>
+        </div>
+
+        <div id="m4Diag" class="alert ok">Diagnóstico del diseño: listo.</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    ElectroMag Lab — Simulador Interactivo de Electricidad y Magnetismo · Ingeniería Industrial
+  </footer>
+
+  <script>
+    // ==================== CONSTANTES Y DATOS ====================
+    const MU0 = 4 * Math.PI * 1e-7;
+    const E_CHARGE = 1.602e-19;
+
+    const CONDUCTORS = {
+      cu: { name: "Cobre", rho0: 1.68e-8, alpha: 0.00393, color: "#d97706" },
+      al: { name: "Aluminio", rho0: 2.82e-8, alpha: 0.00403, color: "#94a3b8" },
+      ag: { name: "Plata", rho0: 1.59e-8, alpha: 0.0038, color: "#cbd5e1" },
+      fe: { name: "Hierro", rho0: 9.71e-8, alpha: 0.0050, color: "#64748b" },
+      ni: { name: "Nicromo", rho0: 1.10e-6, alpha: 0.0004, color: "#475569" }
+    };
+
+    const MATERIALS_TABLE = [
+      { name: "Plata (Ag)", cat: "Conductor", rho: "1.59 × 10⁻⁸", alpha: "0.0038", use: "Contactos de alta precisión" },
+      { name: "Cobre (Cu)", cat: "Conductor", rho: "1.68 × 10⁻⁸", alpha: "0.00393", use: "Cableado industrial y bobinados" },
+      { name: "Oro (Au)", cat: "Conductor", rho: "2.44 × 10⁻⁸", alpha: "0.0034", use: "Conectores libres de corrosión" },
+      { name: "Aluminio (Al)", cat: "Conductor", rho: "2.82 × 10⁻⁸", alpha: "0.00403", use: "Líneas de transmisión eléctrica" },
+      { name: "Nicromo", cat: "Aleación", rho: "1.10 × 10⁻⁶", alpha: "0.0004", use: "Resistencias calefactoras" },
+      { name: "Manganina", cat: "Aleación", rho: "4.82 × 10⁻⁷", alpha: "0.00001", use: "Resistores patrón de laboratorio" },
+      { name: "Silicio (Si)", cat: "Semiconductor", rho: "6.40 × 10²", alpha: "-0.075", use: "Electrónica de potencia y sensores" },
+      { name: "Germanio (Ge)", cat: "Semiconductor", rho: "4.60 × 10⁻¹", alpha: "-0.048", use: "Diodos y detectores infrarrojos" },
+      { name: "PVC", cat: "Aislante", rho: "1.0 × 10¹⁴", alpha: "-", use: "Recubrimiento aislante de cables" },
+      { name: "Porcelana", cat: "Aislante", rho: "1.0 × 10¹²", alpha: "-", use: "Aisladores de alta tensión" }
+    ];
+
+    const CORE_MATERIALS = {
+      silicon: { name: "Acero al Silicio", mur: 2000, bsat: 1.8, tc: 740 },
+      ferrite: { name: "Ferrita Mn-Zn", mur: 1500, bsat: 0.45, tc: 220 },
+      permalloy: { name: "Permalloy", mur: 8000, bsat: 0.8, tc: 450 },
+      air: { name: "Aire", mur: 1, bsat: 999, tc: 9999 }
+    };
+
+    const HYS_PROFILES = {
+      soft: { name: "Acero al Silicio", hc: 0.14, br: 0.72, bsat: 1.0, tc: 770 },
+      hard: { name: "Acero al Carbono", hc: 0.52, br: 0.85, bsat: 1.0, tc: 750 },
+      ferrite: { name: "Ferrita Mn-Zn", hc: 0.20, br: 0.55, bsat: 0.75, tc: 230 }
+    };
+
+    // ==================== NAVEGACIÓN ====================
+    function switchTab(id, btn) {
+      document.querySelectorAll(".module").forEach(m => m.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      if (btn) btn.classList.add("active");
+      redrawAll();
+    }
+
+    // ==================== MÓDULO 1 ====================
+    let flowRunning = true;
+    let flowPhase = 0;
+
+    function toggleFlow() {
+      flowRunning = !flowRunning;
+      document.getElementById("btnToggleFlow").textContent = flowRunning ? "Pausar" : "Reanudar";
+    }
+
+    function updateMod1Sim() {
+      const V = parseFloat(document.getElementById("m1Volt").value);
+      const R = parseFloat(document.getElementById("m1Res").value);
+      document.getElementById("m1VoltVal").textContent = V;
+      document.getElementById("m1ResVal").textContent = R;
+      const I = V / R;
+      const P = V * I;
+      document.getElementById("m1CurrOut").textContent = I.toFixed(2) + " A";
+      document.getElementById("m1PowOut").textContent = P.toFixed(2) + " W";
+    }
+
+    function animateFlow() {
+      const canvas = document.getElementById("canvasFlow");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height;
+      const V = parseFloat(document.getElementById("m1Volt").value);
+      const R = parseFloat(document.getElementById("m1Res").value);
+      const mode = document.getElementById("m1Mode").value;
+      const I = V / R;
+
+      if (flowRunning) {
+        flowPhase += Math.min(8, 0.4 + I * 0.45);
+      }
+
+      ctx.clearRect(0, 0, w, h);
+
+      const wireY = 62, wireH = 86;
+      const grad = ctx.createLinearGradient(0, wireY, 0, wireY + wireH);
+      grad.addColorStop(0, "#cbd5e1");
+      grad.addColorStop(0.5, "#f1f5f9");
+      grad.addColorStop(1, "#94a3b8");
+      ctx.fillStyle = grad;
+      ctx.fillRect(70, wireY, w - 140, wireH);
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(70, wireY, w - 140, wireH);
+
+      ctx.fillStyle = "#dc2626";
+      ctx.fillRect(22, wireY + 12, 48, wireH - 24);
+      ctx.fillStyle = "#2563eb";
+      ctx.fillRect(w - 70, wireY + 12, 48, wireH - 24);
+      ctx.fillStyle = "#fff";
+      ctx.font = "bold 24px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("+", 46, wireY + wireH / 2 + 8);
+      ctx.fillText("−", w - 46, wireY + wireH / 2 + 8);
+
+      if (mode === "both" || mode === "electrons") {
+        const spacing = 68;
+        const rows = [wireY + 24, wireY + 62];
+        rows.forEach((ry, idx) => {
+          for (let i = 0; i < 12; i++) {
+            const xSpan = w - 160;
+            const rawX = ((i * spacing - flowPhase + idx * 34) % xSpan + xSpan) % xSpan;
+            const x = 80 + rawX;
+            ctx.beginPath();
+            ctx.arc(x, ry, 9, 0, Math.PI * 2);
+            ctx.fillStyle = "#2563eb";
+            ctx.fill();
+            ctx.fillStyle = "#fff";
+            ctx.font = "bold 11px sans-serif";
+            ctx.fillText("e⁻", x, ry + 4);
+          }
+        });
+      }
+
+      if (mode === "both" || mode === "conventional") {
+        ctx.strokeStyle = "#dc2626";
+        ctx.fillStyle = "#dc2626";
+        ctx.lineWidth = 3;
+        const yArrow = 32;
+        for (let i = 0; i < 5; i++) {
+          const span = w - 200;
+          const x = 100 + ((i * (span / 5) + flowPhase * 0.8) % span);
+          ctx.beginPath();
+          ctx.moveTo(x - 22, yArrow);
+          ctx.lineTo(x + 14, yArrow);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(x + 22, yArrow);
+          ctx.lineTo(x + 10, yArrow - 6);
+          ctx.lineTo(x + 10, yArrow + 6);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.font = "bold 13px sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText("Corriente convencional I →", 82, 20);
+      }
+
+      ctx.fillStyle = "#1e3a8a";
+      ctx.font = "600 13px sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("← Flujo real de electrones (e⁻)", 82, h - 18);
+
+      requestAnimationFrame(animateFlow);
+    }
+
+    function calcOhmDrift() {
+      const V = parseFloat(document.getElementById("ohmV").value) || 0;
+      const R = Math.max(0.0001, parseFloat(document.getElementById("ohmR").value) || 1);
+      const A_mm2 = Math.max(0.01, parseFloat(document.getElementById("ohmA").value) || 1);
+      const n = Math.max(0.01, parseFloat(document.getElementById("ohmN").value) || 8.49) * 1e28;
+
+      const I = V / R;
+      const A_m2 = A_mm2 * 1e-6;
+      const J_mm2 = I / A_mm2;
+      const vd = I / (n * E_CHARGE * A_m2);
+
+      document.getElementById("outOhmI").textContent = I.toFixed(2) + " A";
+      document.getElementById("outOhmJ").textContent = J_mm2.toFixed(2) + " A/mm²";
+      document.getElementById("outOhmVd").textContent = (vd * 1000).toFixed(4) + " mm/s";
+    }
+
+    function calcPower() {
+      const V = parseFloat(document.getElementById("powV").value) || 0;
+      const I = parseFloat(document.getElementById("powI").value) || 0;
+      const H = parseFloat(document.getElementById("powH").value) || 0;
+      const tariff = parseFloat(document.getElementById("powCost").value) || 0;
+
+      const P = V * I;
+      const kWh = (P / 1000) * H;
+      const cost = kWh * tariff;
+
+      document.getElementById("outPowW").textContent = P.toFixed(1) + " W (" + (P / 1000).toFixed(2) + " kW)";
+      document.getElementById("outPowKwh").textContent = kWh.toFixed(2) + " kWh";
+      document.getElementById("outPowCost").textContent = "$" + cost.toFixed(2);
+    }
+
+    function drawIVCurve() {
+      const canvas = document.getElementById("canvasIV");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height;
+      const R = parseFloat(document.getElementById("ivRes").value);
+      document.getElementById("ivResVal").textContent = R;
+
+      ctx.clearRect(0, 0, w, h);
+      const pad = { l: 60, r: 30, t: 25, b: 42 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(pad.l, pad.t);
+      ctx.lineTo(pad.l, pad.t + ph);
+      ctx.lineTo(pad.l + pw, pad.t + ph);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1;
+      for (let i = 1; i <= 5; i++) {
+        const y = pad.t + (ph * i) / 5;
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+        const x = pad.l + (pw * i) / 5;
+        ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      }
+
+      const maxV = 20, maxI = 10;
+      const toX = v => pad.l + (v / maxV) * pw;
+      const toY = curr => pad.t + ph - Math.min(curr / maxI, 1) * ph;
+
+      ctx.strokeStyle = "#2563eb";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let v = 0; v <= maxV; v += 0.2) {
+        const i = v / R;
+        const x = toX(v), y = toY(i);
+        v === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      ctx.strokeStyle = "#d97706";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let v = 0; v <= maxV; v += 0.2) {
+        const i = 1.35 * Math.pow(v, 0.58);
+        const x = toX(v), y = toY(i);
+        v === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      ctx.strokeStyle = "#16a34a";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let v = 0; v <= maxV; v += 0.1) {
+        const i = v < 6 ? 0.04 * v : 0.24 + 0.08 * Math.pow(v - 6, 2.2);
+        const x = toX(v), y = toY(i);
+        v === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = "#334155";
+      ctx.font = "12px sans-serif";
+      ctx.fillText("Voltaje V (0 - 20 V)", pad.l + pw / 2 - 50, h - 12);
+      ctx.fillText("I (A)", 16, pad.t + 12);
+
+      const legends = [
+        { c: "#2563eb", t: `Resistor óhmico (R = ${R} Ω)` },
+        { c: "#d97706", t: "Lámpara incandescente (no óhmico)" },
+        { c: "#16a34a", t: "Diodo semiconductor (no óhmico)" }
+      ];
+      legends.forEach((lg, idx) => {
+        ctx.fillStyle = lg.c;
+        ctx.fillRect(pad.l + 18, pad.t + 10 + idx * 20, 16, 4);
+        ctx.fillStyle = "#0f172a";
+        ctx.fillText(lg.t, pad.l + 40, pad.t + 16 + idx * 20);
+      });
+    }
+
+    function checkQuiz(num, expected, tol) {
+      const val = parseFloat(document.getElementById("q" + num).value);
+      const fb = document.getElementById("fb" + num);
+      if (isNaN(val)) {
+        fb.style.color = "#b45309";
+        fb.textContent = "Ingresa un valor numérico.";
+      } else if (Math.abs(val - expected) <= tol) {
+        fb.style.color = "#15803d";
+        fb.textContent = `¡Correcto! Resultado exacto: ${expected}.`;
+      } else {
+        fb.style.color = "#b91c1c";
+        fb.textContent = `Incorrecto. Revisa las unidades e inténtalo de nuevo (esperado ≈ ${expected}).`;
+      }
+    }
+
+    // ==================== MÓDULO 2 ====================
+    function updateMod2() {
+      const matKey = document.getElementById("m2Mat").value;
+      const L = parseFloat(document.getElementById("m2Len").value);
+      const d = parseFloat(document.getElementById("m2Dia").value);
+      const T = parseFloat(document.getElementById("m2Temp").value);
+
+      document.getElementById("m2LenVal").textContent = L;
+      document.getElementById("m2DiaVal").textContent = d.toFixed(1);
+      document.getElementById("m2TempVal").textContent = T;
+
+      const mat = CONDUCTORS[matKey];
+      const rhoT = mat.rho0 * (1 + mat.alpha * (T - 20));
+      const sigma = 1 / rhoT;
+      const A_mm2 = Math.PI * Math.pow(d / 2, 2);
+      const A_m2 = A_mm2 * 1e-6;
+      const R = (rhoT * L) / A_m2;
+
+      document.getElementById("m2RhoOut").textContent = rhoT.toExponential(2) + " Ω·m";
+      document.getElementById("m2SigOut").textContent = sigma.toExponential(2) + " S/m";
+      document.getElementById("m2AreaOut").textContent = A_mm2.toFixed(2) + " mm²";
+      document.getElementById("m2ResOut").textContent = R.toFixed(3) + " Ω";
+
+      drawWire2D(mat, L, d, T);
+      drawRhoTempChart();
+    }
+
+    function drawWire2D(mat, L, d, T) {
+      const canvas = document.getElementById("canvasWire");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const drawLen = 140 + (L / 200) * (w - 260);
+      const drawDia = 16 + (d / 10) * 68;
+      const x0 = (w - drawLen) / 2;
+      const y0 = h / 2 - drawDia / 2;
+
+      if (T > 60) {
+        const heatAlpha = Math.min(0.45, (T - 60) / 280);
+        ctx.shadowColor = `rgba(239, 68, 68, ${heatAlpha})`;
+        ctx.shadowBlur = 24;
+      }
+
+      const grad = ctx.createLinearGradient(0, y0, 0, y0 + drawDia);
+      grad.addColorStop(0, "#ffffff");
+      grad.addColorStop(0.3, mat.color);
+      grad.addColorStop(1, "#1e293b");
+      ctx.fillStyle = grad;
+      ctx.fillRect(x0, y0, drawLen, drawDia);
+
+      ctx.shadowBlur = 0;
+
+      ctx.beginPath();
+      ctx.ellipse(x0 + drawLen, h / 2, drawDia * 0.22, drawDia / 2, 0, 0, Math.PI * 2);
+      ctx.fillStyle = mat.color;
+      ctx.fill();
+      ctx.strokeStyle = "#334155";
+      ctx.stroke();
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 13px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`${mat.name} | L = ${L} m | d = ${d.toFixed(1)} mm | T = ${T} °C`, w / 2, 26);
+    }
+
+    function drawRhoTempChart() {
+      const canvas = document.getElementById("canvasRhoTemp");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const pad = { l: 70, r: 30, t: 25, b: 40 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+
+      ctx.strokeStyle = "#334155";
+      ctx.beginPath();
+      ctx.moveTo(pad.l, pad.t);
+      ctx.lineTo(pad.l, pad.t + ph);
+      ctx.lineTo(pad.l + pw, pad.t + ph);
+      ctx.stroke();
+
+      const minT = -40, maxT = 200;
+      const maxRho = 2.0e-7;
+      const toX = t => pad.l + ((t - minT) / (maxT - minT)) * pw;
+      const toY = r => pad.t + ph - Math.min(r / maxRho, 1) * ph;
+
+      const list = [
+        { key: "ag", c: "#64748b" },
+        { key: "cu", c: "#d97706" },
+        { key: "al", c: "#2563eb" },
+        { key: "fe", c: "#dc2626" }
+      ];
+
+      list.forEach((item, idx) => {
+        const m = CONDUCTORS[item.key];
+        ctx.strokeStyle = item.c;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let t = minT; t <= maxT; t += 10) {
+          const rho = m.rho0 * (1 + m.alpha * (t - 20));
+          const x = toX(t), y = toY(rho);
+          t === minT ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = item.c;
+        ctx.fillRect(pad.l + 15, pad.t + 10 + idx * 18, 14, 4);
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "12px sans-serif";
+        ctx.fillText(m.name, pad.l + 35, pad.t + 15 + idx * 18);
+      });
+
+      ctx.fillStyle = "#334155";
+      ctx.fillText("Temperatura (-40 °C a 200 °C)", pad.l + pw / 2 - 75, h - 10);
+      ctx.fillText("ρ (Ω·m)", 10, pad.t + 14);
+    }
+
+    function renderMaterialsTable() {
+      const q = document.getElementById("matSearch").value.toLowerCase();
+      const cat = document.getElementById("matCat").value;
+      const tbody = document.getElementById("matTableBody");
+      tbody.innerHTML = "";
+
+      MATERIALS_TABLE
+        .filter(m => (cat === "all" || m.cat === cat) && (m.name.toLowerCase().includes(q) || m.use.toLowerCase().includes(q)))
+        .forEach(m => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td><strong>${m.name}</strong></td><td>${m.cat}</td><td>${m.rho}</td><td>${m.alpha}</td><td>${m.use}</td>`;
+          tbody.appendChild(tr);
+        });
+    }
+
+    // ==================== MÓDULO 3 ====================
+    const compassPos = { x: 450, y: 75 };
+
+    function getMagneticFieldVector(x, y, type, pol, strength) {
+      let poles = [];
+      if (type === "bar" || type === "electro") {
+        poles = [
+          { x: 350, y: 160, q: 1 * pol * strength },
+          { x: 550, y: 160, q: -1 * pol * strength }
+        ];
+      } else {
+        poles = [
+          { x: 385, y: 115, q: 1 * pol * strength },
+          { x: 515, y: 115, q: -1 * pol * strength }
+        ];
+      }
+
+      let bx = 0, by = 0;
+      poles.forEach(p => {
+        const dx = x - p.x;
+        const dy = y - p.y;
+        const r2 = dx * dx + dy * dy + 900;
+        const r3 = Math.pow(r2, 1.5);
+        bx += (p.q * dx) / r3;
+        by += (p.q * dy) / r3;
+      });
+      return { bx, by };
+    }
+
+    function drawMagneticField() {
+      const canvas = document.getElementById("canvasMagField");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height;
+      const type = document.getElementById("magType").value;
+      const strength = parseFloat(document.getElementById("magCurr").value);
+      const pol = parseFloat(document.getElementById("magPol").value);
+      document.getElementById("magCurrVal").textContent = strength;
+
+      ctx.clearRect(0, 0, w, h);
+
+      for (let gx = 40; gx < w; gx += 45) {
+        for (let gy = 30; gy < h; gy += 38) {
+          const { bx, by } = getMagneticFieldVector(gx, gy, type, pol, strength);
+          const angle = Math.atan2(by, bx);
+          const len = 13;
+          ctx.strokeStyle = "rgba(37, 99, 235, 0.45)";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(gx - Math.cos(angle) * len * 0.5, gy - Math.sin(angle) * len * 0.5);
+          ctx.lineTo(gx + Math.cos(angle) * len * 0.5, gy + Math.sin(angle) * len * 0.5);
+          ctx.stroke();
+
+          const tipX = gx + Math.cos(angle) * len * 0.5;
+          const tipY = gy + Math.sin(angle) * len * 0.5;
+          ctx.beginPath();
+          ctx.moveTo(tipX, tipY);
+          ctx.lineTo(tipX - Math.cos(angle - 0.5) * 5, tipY - Math.sin(angle - 0.5) * 5);
+          ctx.lineTo(tipX - Math.cos(angle + 0.5) * 5, tipY - Math.sin(angle + 0.5) * 5);
+          ctx.closePath();
+          ctx.fillStyle = "rgba(37, 99, 235, 0.65)";
+          ctx.fill();
+        }
+      }
+
+      const leftLabel = pol === 1 ? "N" : "S";
+      const rightLabel = pol === 1 ? "S" : "N";
+      const leftColor = pol === 1 ? "#dc2626" : "#2563eb";
+      const rightColor = pol === 1 ? "#2563eb" : "#dc2626";
+
+      if (type === "bar") {
+        ctx.fillStyle = leftColor;
+        ctx.fillRect(330, 132, 120, 56);
+        ctx.fillStyle = rightColor;
+        ctx.fillRect(450, 132, 120, 56);
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 22px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(leftLabel, 380, 168);
+        ctx.fillText(rightLabel, 520, 168);
+      } else if (type === "electro") {
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillRect(345, 138, 210, 44);
+        ctx.strokeStyle = "#d97706";
+        ctx.lineWidth = 4;
+        for (let x = 360; x <= 540; x += 18) {
+          ctx.beginPath();
+          ctx.ellipse(x, 160, 6, 26, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 18px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(leftLabel, 330, 166);
+        ctx.fillText(rightLabel, 570, 166);
+      } else {
+        ctx.strokeStyle = "#475569";
+        ctx.lineWidth = 34;
+        ctx.beginPath();
+        ctx.arc(450, 185, 65, 0, Math.PI, false);
+        ctx.stroke();
+        ctx.fillStyle = leftColor;
+        ctx.fillRect(368, 100, 34, 86);
+        ctx.fillStyle = rightColor;
+        ctx.fillRect(498, 100, 34, 86);
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 18px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(leftLabel, 385, 132);
+        ctx.fillText(rightLabel, 515, 132);
+      }
+
+      const { bx, by } = getMagneticFieldVector(compassPos.x, compassPos.y, type, pol, strength);
+      const ang = Math.atan2(by, bx);
+
+      ctx.save();
+      ctx.translate(compassPos.x, compassPos.y);
+      ctx.beginPath();
+      ctx.arc(0, 0, 22, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255,255,255,0.92)";
+      ctx.fill();
+      ctx.strokeStyle = "#1e3a8a";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.rotate(ang);
+      ctx.beginPath();
+      ctx.moveTo(16, 0);
+      ctx.lineTo(0, -5);
+      ctx.lineTo(0, 5);
+      ctx.closePath();
+      ctx.fillStyle = "#dc2626";
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(-16, 0);
+      ctx.lineTo(0, -5);
+      ctx.lineTo(0, 5);
+      ctx.closePath();
+      ctx.fillStyle = "#2563eb";
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function setupCompassEvents() {
+      const canvas = document.getElementById("canvasMagField");
+      const move = (clientX, clientY) => {
+        const rect = canvas.getBoundingClientRect();
+        compassPos.x = ((clientX - rect.left) * canvas.width) / rect.width;
+        compassPos.y = ((clientY - rect.top) * canvas.height) / rect.height;
+        drawMagneticField();
+      };
+      canvas.addEventListener("mousemove", e => move(e.clientX, e.clientY));
+      canvas.addEventListener("touchmove", e => {
+        if (e.touches.length) {
+          e.preventDefault();
+          move(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: false });
+    }
+
+    function updateToroidSim() {
+      const N = parseFloat(document.getElementById("torN").value) || 0;
+      const I = parseFloat(document.getElementById("torI").value) || 0;
+      const r_cm = Math.max(0.5, parseFloat(document.getElementById("torR").value) || 1);
+      const mur = Math.max(1, parseFloat(document.getElementById("torMu").value) || 1);
+
+      const r = r_cm / 100;
+      const H = (N * I) / (2 * Math.PI * r);
+      const B = MU0 * mur * H;
+
+      document.getElementById("torHOut").textContent = H.toFixed(1) + " A/m";
+      document.getElementById("torBOut").textContent = B.toFixed(3) + " T";
+
+      drawToroidCanvas("canvasToroid", N, B, mur > 10 ? "#64748b" : "#bae6fd");
+    }
+
+    function drawToroidCanvas(canvasId, N, B, coreColor) {
+      const canvas = document.getElementById(canvasId);
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w / 2, cy = h / 2;
+      const R = Math.min(w, h) * 0.34;
+      const thick = Math.min(w, h) * 0.13;
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.strokeStyle = coreColor;
+      ctx.lineWidth = thick * 2;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.strokeStyle = "#2563eb";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 6]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const coils = Math.min(48, Math.max(12, Math.round(N / 15)));
+      ctx.strokeStyle = "#d97706";
+      ctx.lineWidth = 2.2;
+      for (let i = 0; i < coils; i++) {
+        const a = (i / coils) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a) * (R - thick - 4), cy + Math.sin(a) * (R - thick - 4));
+        ctx.lineTo(cx + Math.cos(a) * (R + thick + 4), cy + Math.sin(a) * (R + thick + 4));
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 12px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`B = ${B.toFixed(3)} T`, cx, cy + 4);
+    }
+
+    function drawHysteresisAndDomains() {
+      const matKey = document.getElementById("hysMat").value;
+      const Hnorm = parseFloat(document.getElementById("hysH").value) / 100;
+      const T = parseFloat(document.getElementById("hysT").value);
+      document.getElementById("hysHVal").textContent = Math.round(Hnorm * 100);
+      document.getElementById("hysTVal").textContent = T;
+
+      const prof = HYS_PROFILES[matKey];
+      const alertCurie = document.getElementById("alertCurie");
+      let thermalFactor = 1;
+
+      if (T >= prof.tc) {
+        thermalFactor = 0.04;
+        alertCurie.className = "alert danger";
+        alertCurie.textContent = `¡Temperatura de Curie superada (T_C ≈ ${prof.tc} °C)! El material se vuelve paramagnético y pierde la histéresis.`;
+      } else if (T >= prof.tc * 0.78) {
+        thermalFactor = Math.max(0.15, Math.sqrt(1 - T / prof.tc));
+        alertCurie.className = "alert warn";
+        alertCurie.textContent = `Precaución térmica (${T} °C): acercándose a T_C (${prof.tc} °C). La magnetización cae rápidamente.`;
+      } else {
+        thermalFactor = Math.sqrt(1 - Math.pow(T / prof.tc, 2) * 0.35);
+        alertCurie.className = "alert ok";
+        alertCurie.textContent = `Operación ferromagnética estable (T_C ≈ ${prof.tc} °C).`;
+      }
+
+      const canvas = document.getElementById("canvasHys");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = 115, cy = h / 2, rx = 85, ry = 80;
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cx - rx - 10, cy); ctx.lineTo(cx + rx + 10, cy);
+      ctx.moveTo(cx, cy - ry - 10); ctx.lineTo(cx, cy + ry + 10);
+      ctx.stroke();
+
+      const scaleY = prof.bsat * thermalFactor;
+      const hc = prof.hc * thermalFactor;
+
+      const upperB = x => scaleY * Math.tanh(3.2 * (x + hc));
+      const lowerB = x => scaleY * Math.tanh(3.2 * (x - hc));
+
+      ctx.strokeStyle = "#1d4ed8";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let x = -1; x <= 1; x += 0.04) {
+        const px = cx + x * rx, py = cy - upperB(x) * ry;
+        x === -1 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      for (let x = 1; x >= -1; x -= 0.04) {
+        ctx.lineTo(cx + x * rx, cy - lowerB(x) * ry);
+      }
+      ctx.closePath();
+      ctx.fillStyle = "rgba(59, 130, 246, 0.14)";
+      ctx.fill();
+      ctx.stroke();
+
+      const curB = (upperB(Hnorm) + lowerB(Hnorm)) / 2;
+      ctx.beginPath();
+      ctx.arc(cx + Hnorm * rx, cy - curB * ry, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = "#dc2626";
+      ctx.fill();
+
+      ctx.fillStyle = "#334155";
+      ctx.font = "11px sans-serif";
+      ctx.fillText("Ciclo B-H", cx - 24, 16);
+
+      const dx0 = 240, dy0 = 28, dw = 180, dh = 165;
+      ctx.strokeStyle = "#475569";
+      ctx.strokeRect(dx0, dy0, dw, dh);
+      ctx.fillStyle = "#0f172a";
+      ctx.fillText("Dominios Magnéticos", dx0 + 34, 18);
+
+      const cols = 4, rows = 4;
+      const cw = dw / cols, ch = dh / rows;
+      const align = Math.min(1, Math.abs(Hnorm) * 1.15) * thermalFactor;
+      const targetAngle = Hnorm >= 0 ? 0 : Math.PI;
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const x = dx0 + c * cw + cw / 2;
+          const y = dy0 + r * ch + ch / 2;
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.strokeRect(dx0 + c * cw, dy0 + r * ch, cw, ch);
+
+          const pseudoRand = Math.sin((r * 7 + c * 13 + 1) * 2.1) * Math.PI;
+          const angle = targetAngle * align + pseudoRand * (1 - align);
+
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(angle);
+          ctx.strokeStyle = thermalFactor < 0.1 ? "#94a3b8" : "#1d4ed8";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(-10, 0); ctx.lineTo(10, 0);
+          ctx.lineTo(5, -4); ctx.moveTo(10, 0); ctx.lineTo(5, 4);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+    }
+
+    // ==================== MÓDULO 4 ====================
+    function updateMod4() {
+      const condKey = document.getElementById("m4Cond").value;
+      const d_mm = Math.max(0.1, parseFloat(document.getElementById("m4Dia").value) || 1);
+      const T = parseFloat(document.getElementById("m4Temp").value) || 25;
+      const N = Math.max(1, parseFloat(document.getElementById("m4N").value) || 100);
+      const V = Math.max(0.1, parseFloat(document.getElementById("m4Volt").value) || 12);
+      const Rm = Math.max(0.01, (parseFloat(document.getElementById("m4Rm").value) || 6) / 100);
+      const a = Math.max(0.002, (parseFloat(document.getElementById("m4CoreR").value) || 1.5) / 100);
+      const hours = Math.max(0, parseFloat(document.getElementById("m4Hours").value) || 8);
+      const coreKey = document.getElementById("m4Core").value;
+
+      const cond = CONDUCTORS[condKey];
+      const core = CORE_MATERIALS[coreKey];
+
+      const wireLen = N * (2 * Math.PI * (a + d_mm * 0.001));
+      const A_wire_mm2 = Math.PI * Math.pow(d_mm / 2, 2);
+      const A_wire_m2 = A_wire_mm2 * 1e-6;
+
+      const rhoT = cond.rho0 * (1 + cond.alpha * (T - 20));
+      const R_wire = (rhoT * wireLen) / A_wire_m2;
+
+      const I = V / R_wire;
+      const J = I / A_wire_mm2;
+      const P = I * I * R_wire;
+      const dailyKwh = (P / 1000) * hours;
+
+      const effMur = T >= core.tc ? 1 : core.mur;
+      const H = (N * I) / (2 * Math.PI * Rm);
+      const B_raw = MU0 * effMur * H;
+      const saturated = coreKey !== "air" && B_raw > core.bsat && T < core.tc;
+      const B = saturated ? core.bsat : B_raw;
+
+      const A_core = Math.PI * a * a;
+      const L_ind = (MU0 * effMur * N * N * A_core) / (2 * Math.PI * Rm);
+      const U = 0.5 * L_ind * I * I;
+
+      document.getElementById("m4LenOut").textContent = wireLen.toFixed(2) + " m";
+      document.getElementById("m4ROut").textContent = R_wire.toFixed(3) + " Ω";
+      document.getElementById("m4IOut").textContent = I.toFixed(2) + " A";
+      document.getElementById("m4JOut").textContent = J.toFixed(2) + " A/mm²";
+      document.getElementById("m4POut").textContent = P.toFixed(1) + " W";
+      document.getElementById("m4HOut").textContent = H.toFixed(0) + " A/m";
+      document.getElementById("m4BOut").textContent = B.toFixed(3) + " T" + (saturated ? " (SAT)" : "");
+      document.getElementById("m4LOut").textContent = (L_ind * 1000).toFixed(2) + " mH";
+      document.getElementById("m4UOut").textContent = U.toFixed(3) + " J";
+      document.getElementById("m4EOut").textContent = dailyKwh.toFixed(2) + " kWh";
+
+      const diag = document.getElementById("m4Diag");
+      const issues = [];
+      if (T >= core.tc) issues.push(`Temperatura supera T_C del núcleo (${core.tc} °C).`);
+      if (J > 6) issues.push(`Densidad de corriente J = ${J.toFixed(1)} A/mm² excede límite seguro (6 A/mm²).`);
+      if (saturated) issues.push(`Núcleo saturado (B_teórico = ${B_raw.toFixed(2)} T > B_sat = ${core.bsat} T).`);
+
+      if (issues.length === 0) {
+        diag.className = "alert ok";
+        diag.textContent = "Diseño viable: densidad de corriente segura, núcleo sin saturación y temperatura dentro de límites.";
+      } else if (T >= core.tc || J > 10) {
+        diag.className = "alert danger";
+        diag.textContent = "Riesgo crítico: " + issues.join(" ");
+      } else {
+        diag.className = "alert warn";
+        diag.textContent = "Advertencia de ingeniería: " + issues.join(" ");
+      }
+
+      drawToroidCanvas("canvasMod4", N, B, coreKey === "air" ? "#bae6fd" : "#475569");
+    }
+
+    // ==================== INICIALIZACIÓN ====================
+    function redrawAll() {
+      updateMod1Sim();
+      calcOhmDrift();
+      calcPower();
+      drawIVCurve();
+      updateMod2();
+      renderMaterialsTable();
+      drawMagneticField();
+      updateToroidSim();
+      drawHysteresisAndDomains();
+      updateMod4();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      setupCompassEvents();
+      redrawAll();
+      animateFlow();
+    });
+  </script>
+</body>
+</html>

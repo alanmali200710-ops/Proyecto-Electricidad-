@@ -1,0 +1,2397 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ElectroMag Lab | WebApp Interactiva de Electricidad y Magnetismo</title>
+  <style>
+    /* =========================================================================
+       VARIABLES Y ESTILOS BASE (DISEÑO UX/UI RESPONSIVO Y ACCESIBLE)
+       ========================================================================= */
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273449;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-dark: #0284c7;
+      --accent: #f59e0b;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --purple: #a78bfa;
+      --radius: 12px;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0b1220 0%, #172554 60%, #0f172a 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 1.2rem 1.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow);
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .brand p {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .nav-btn {
+      background: rgba(30, 41, 59, 0.8);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.55rem 0.95rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .nav-btn.active {
+      background: var(--primary-dark);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+    }
+
+    main {
+      max-width: 1280px;
+      margin: 1.5rem auto 3rem;
+      padding: 0 1.2rem;
+    }
+
+    .tab-panel { display: none; animation: fadeIn 0.25s ease; }
+    .tab-panel.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .module-banner {
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.14), rgba(167, 139, 250, 0.08));
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .module-banner h2 {
+      font-size: 1.5rem;
+      color: var(--primary);
+      margin-bottom: 0.35rem;
+    }
+
+    .module-banner p {
+      color: #cbd5e1;
+      font-size: 0.94rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (max-width: 920px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.25rem;
+    }
+
+    .grid-2 .card, .grid-3 .card { margin-bottom: 0; }
+
+    .card h3 {
+      font-size: 1.12rem;
+      color: #fff;
+      margin-bottom: 0.75rem;
+      padding-bottom: 0.45rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--primary);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      font-weight: 600;
+    }
+
+    .badge.amber {
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--accent);
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+
+    .badge.green {
+      background: rgba(34, 197, 94, 0.16);
+      color: var(--success);
+      border-color: rgba(34, 197, 94, 0.4);
+    }
+
+    .badge.red {
+      background: rgba(239, 68, 68, 0.16);
+      color: var(--danger);
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    /* Teoría desplegable */
+    details.theory {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    details.theory summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--accent);
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    details.theory summary::after { content: "▼"; font-size: 0.8rem; }
+    details.theory[open] summary::after { content: "▲"; }
+
+    .theory-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.85rem;
+      margin-top: 0.9rem;
+    }
+
+    .concept-box {
+      background: var(--surface-2);
+      border-left: 3px solid var(--primary);
+      border-radius: 6px;
+      padding: 0.75rem;
+      font-size: 0.87rem;
+    }
+
+    .concept-box strong { color: #fff; display: block; margin-bottom: 0.25rem; }
+    .formula {
+      display: inline-block;
+      font-family: 'Cambria Math', 'Times New Roman', serif;
+      background: #0f172a;
+      color: var(--primary);
+      padding: 0.2rem 0.5rem;
+      border-radius: 5px;
+      margin-top: 0.3rem;
+      font-size: 0.92rem;
+    }
+
+    /* Controles y formularios */
+    .control-group {
+      margin-bottom: 0.85rem;
+    }
+
+    .control-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      color: #cbd5e1;
+      margin-bottom: 0.25rem;
+      font-weight: 500;
+    }
+
+    input[type="number"], input[type="text"], select {
+      width: 100%;
+      padding: 0.55rem 0.7rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: #fff;
+      font-size: 0.92rem;
+    }
+
+    input[type="number"]:focus, input[type="text"]:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.65rem;
+    }
+
+    button.btn {
+      background: var(--primary-dark);
+      color: #fff;
+      border: none;
+      padding: 0.58rem 1rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    button.btn:hover { background: #0369a1; }
+    button.btn:active { transform: scale(0.98); }
+
+    button.btn.secondary {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    button.btn.secondary:hover { border-color: var(--primary); }
+
+    button.btn.amber { background: #d97706; }
+    button.btn.amber:hover { background: #b45309; }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 0.65rem;
+      margin-top: 0.85rem;
+    }
+
+    .metric {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.65rem 0.75rem;
+    }
+
+    .metric span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .metric strong {
+      font-size: 1.05rem;
+      color: var(--primary);
+      word-break: break-word;
+    }
+
+    .alert {
+      padding: 0.7rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.87rem;
+      margin-top: 0.75rem;
+      display: none;
+    }
+    .alert.show { display: block; }
+    .alert.error { background: rgba(239, 68, 68, 0.15); border: 1px solid var(--danger); color: #fecaca; }
+    .alert.success { background: rgba(34, 197, 94, 0.15); border: 1px solid var(--success); color: #bbf7d0; }
+    .alert.warn { background: rgba(245, 158, 11, 0.15); border: 1px solid var(--accent); color: #fde68a; }
+    .alert.info { background: rgba(56, 189, 248, 0.15); border: 1px solid var(--primary); color: #bae6fd; }
+
+    /* Canvas */
+    .canvas-wrap {
+      width: 100%;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+      margin-bottom: 0.8rem;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 270px;
+    }
+
+    canvas.tall { height: 320px; }
+    canvas.short { height: 210px; }
+
+    /* Tablas responsivas */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      padding: 0.65rem 0.8rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: #0f172a;
+      color: var(--primary);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    tr:hover td { background: rgba(56, 189, 248, 0.06); }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+      align-items: center;
+    }
+
+    .chip {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.82rem;
+    }
+    .chip.active {
+      background: var(--primary-dark);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Tarjetas industriales */
+    .app-card {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .app-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+    .app-card h4 { color: var(--accent); margin-bottom: 0.4rem; font-size: 1rem; }
+    .app-card p { font-size: 0.85rem; color: #cbd5e1; margin-bottom: 0.45rem; }
+    .app-card small { color: var(--primary); font-weight: 600; }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      padding: 1.5rem;
+      border-top: 1px solid var(--border);
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <h1>⚡ ElectroMag Lab</h1>
+      <p>WebApp Interactiva de Electricidad y Magnetismo · Ingeniería Industrial</p>
+    </div>
+    <nav aria-label="Navegación principal">
+      <button class="nav-btn active" data-tab="mod1">1. Corriente Eléctrica</button>
+      <button class="nav-btn" data-tab="mod2">2. Resistividad y Conductividad</button>
+      <button class="nav-btn" data-tab="mod3">3. Magnetismo y Materiales</button>
+      <button class="nav-btn" data-tab="mod4">4. Integrador Industrial</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- =======================================================================
+       MÓDULO 1: CORRIENTE ELÉCTRICA
+       ======================================================================= -->
+  <section id="mod1" class="tab-panel active">
+    <div class="module-banner">
+      <h2>Módulo 1 · Corriente Eléctrica, Ley de Ohm y Potencia</h2>
+      <p>Analiza el flujo de carga eléctrica, la diferencia entre corriente convencional y flujo electrónico, densidad de corriente, velocidad de deriva, comportamiento óhmico/no óhmico y consumo energético en circuitos industriales.</p>
+    </div>
+
+    <details class="theory">
+      <summary>📘 Marco Teórico y Ecuaciones Fundamentales del Módulo 1</summary>
+      <div class="theory-grid">
+        <div class="concept-box">
+          <strong>Corriente e Intensidad (I)</strong>
+          Flujo neto de carga eléctrica por unidad de tiempo a través de una sección transversal.
+          <span class="formula">I = ΔQ / Δt [A = C/s]</span>
+        </div>
+        <div class="concept-box">
+          <strong>Convencional vs. Electrones</strong>
+          La corriente convencional fluye de (+) a (−), mientras que en metales los electrones (q = −e) fluyen realmente de (−) a (+).
+          <span class="formula">e = 1.602 × 10⁻¹⁹ C</span>
+        </div>
+        <div class="concept-box">
+          <strong>Densidad (J) y Velocidad de Deriva (v<sub>d</sub>)</strong>
+          J mide la corriente por unidad de área; v<sub>d</sub> es la velocidad promedio de los electrones libres.
+          <span class="formula">J = I / A = n·q·v<sub>d</sub></span>
+        </div>
+        <div class="concept-box">
+          <strong>Ley de Ohm y Materiales</strong>
+          En materiales óhmicos, R es constante (gráfica V-I lineal). En no óhmicos (diodos, filamentos), R varía con V o T.
+          <span class="formula">V = I · R [Ω = V/A]</span>
+        </div>
+        <div class="concept-box">
+          <strong>Potencia (P) y Energía (E)</strong>
+          Tasa de transferencia de energía eléctrica. En industria se factura en kWh.
+          <span class="formula">P = V·I = I²·R = V²/R | E = P·t</span>
+        </div>
+        <div class="concept-box">
+          <strong>Aplicaciones en Ingeniería</strong>
+          Dimensionamiento de calibres eléctricos, tableros de control, motores, hornos resistivos y auditoría energética.
+        </div>
+      </div>
+    </details>
+
+    <!-- Simulador de flujo de electrones -->
+    <div class="card">
+      <h3>
+        <span>Simulador de Flujo de Electrones y Corriente Convencional</span>
+        <span class="badge">Simulación en Tiempo Real</span>
+      </h3>
+      <div class="canvas-wrap">
+        <canvas id="canvas-electrons" class="short"></canvas>
+      </div>
+      <div class="grid-3">
+        <div class="control-group">
+          <label>Voltaje de Fuente (V) <strong id="lbl-m1-v">12 V</strong></label>
+          <input type="range" id="m1-v" min="0" max="24" step="0.5" value="12" />
+        </div>
+        <div class="control-group">
+          <label>Resistencia del Circuito (R) <strong id="lbl-m1-r">6 Ω</strong></label>
+          <input type="range" id="m1-r" min="1" max="50" step="1" value="6" />
+        </div>
+        <div class="control-group">
+          <label>Visualización de Flujo</label>
+          <select id="m1-flow-mode">
+            <option value="both">Ambos (Electrones + Convencional)</option>
+            <option value="electrons">Solo Flujo de Electrones (− → +)</option>
+            <option value="conventional">Solo Corriente Convencional (+ → −)</option>
+          </select>
+        </div>
+      </div>
+      <div class="metrics">
+        <div class="metric"><span>Intensidad (I)</span><strong id="sim1-i">2.00 A</strong></div>
+        <div class="metric"><span>Flujo de Carga</span><strong id="sim1-q">1.25×10¹⁹ e⁻/s</strong></div>
+        <div class="metric"><span>Velocidad de Deriva (Cu 1mm²)</span><strong id="sim1-vd">0.147 mm/s</strong></div>
+        <div class="metric"><span>Potencia Disipada (P)</span><strong id="sim1-p">24.00 W</strong></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Calculadora de Ley de Ohm + J + vd -->
+      <div class="card">
+        <h3><span>Calculadora: Ley de Ohm, J y v<sub>d</sub></span><span class="badge">Cálculo Exacto</span></h3>
+        <div class="control-group">
+          <label>Variable a calcular (Ley de Ohm)</label>
+          <select id="ohm-solve">
+            <option value="I">Intensidad de Corriente (I = V / R)</option>
+            <option value="V">Voltaje (V = I · R)</option>
+            <option value="R">Resistencia (R = V / I)</option>
+          </select>
+        </div>
+        <div class="grid-3">
+          <div class="control-group">
+            <label>Voltaje V (V)</label>
+            <input type="number" id="ohm-v" value="120" step="any" />
+          </div>
+          <div class="control-group">
+            <label>Corriente I (A)</label>
+            <input type="number" id="ohm-i" value="10" step="any" disabled />
+          </div>
+          <div class="control-group">
+            <label>Resistencia R (Ω)</label>
+            <input type="number" id="ohm-r" value="12" step="any" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="control-group">
+            <label>Área transversal A (mm²)</label>
+            <input type="number" id="ohm-a" value="2.08" step="any" min="0.01" />
+          </div>
+          <div class="control-group">
+            <label>Portadores n (×10²⁸ e⁻/m³)</label>
+            <input type="number" id="ohm-n" value="8.49" step="any" min="0.01" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="btn-calc-ohm">Calcular Parámetros</button>
+        </div>
+        <div id="ohm-err" class="alert error"></div>
+        <div class="metrics" id="ohm-res">
+          <div class="metric"><span>Voltaje (V)</span><strong id="out-ohm-v">120.00 V</strong></div>
+          <div class="metric"><span>Corriente (I)</span><strong id="out-ohm-i">10.00 A</strong></div>
+          <div class="metric"><span>Resistencia (R)</span><strong id="out-ohm-r">12.00 Ω</strong></div>
+          <div class="metric"><span>Densidad (J)</span><strong id="out-ohm-j">4.81×10⁶ A/m²</strong></div>
+          <div class="metric"><span>Vel. Deriva (v<sub>d</sub>)</span><strong id="out-ohm-vd">0.354 mm/s</strong></div>
+        </div>
+      </div>
+
+      <!-- Calculadora de Potencia y Energía -->
+      <div class="card">
+        <h3><span>Calculadora de Potencia y Energía Eléctrica</span><span class="badge amber">Industrial</span></h3>
+        <div class="grid-2">
+          <div class="control-group">
+            <label>Voltaje de operación V (V)</label>
+            <input type="number" id="pow-v" value="220" step="any" />
+          </div>
+          <div class="control-group">
+            <label>Corriente consumida I (A)</label>
+            <input type="number" id="pow-i" value="8.5" step="any" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="control-group">
+            <label>Tiempo de operación (horas)</label>
+            <input type="number" id="pow-t" value="8" step="any" />
+          </div>
+          <div class="control-group">
+            <label>Tarifa eléctrica ($/kWh)</label>
+            <input type="number" id="pow-cost" value="2.80" step="any" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn amber" id="btn-calc-pow">Calcular Consumo</button>
+        </div>
+        <div id="pow-err" class="alert error"></div>
+        <div class="metrics">
+          <div class="metric"><span>Potencia (P)</span><strong id="out-pow-w">1870.0 W (1.87 kW)</strong></div>
+          <div class="metric"><span>Energía (Joules)</span><strong id="out-pow-j">53.86 MJ</strong></div>
+          <div class="metric"><span>Consumo (kWh)</span><strong id="out-pow-kwh">14.96 kWh</strong></div>
+          <div class="metric"><span>Costo Estimado</span><strong id="out-pow-mxn">$41.89</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Gráfica Materiales Óhmicos vs No Óhmicos -->
+      <div class="card">
+        <h3><span>Materiales Óhmicos vs. No Óhmicos (Curva I–V)</span><span class="badge">Gráfico Interactivo</span></h3>
+        <div class="canvas-wrap">
+          <canvas id="canvas-ohmic"></canvas>
+        </div>
+        <div class="control-group">
+          <label>Resistencia del Elemento Óhmico <strong id="lbl-ohmic-r">10 Ω</strong></label>
+          <input type="range" id="ohmic-r" min="2" max="25" step="1" value="10" />
+        </div>
+        <p style="font-size:0.83rem;color:var(--muted);">
+          <strong style="color:#38bdf8;">— Azul:</strong> Conductor óhmico (R constante, pendiente 1/R lineal).
+          <strong style="color:#f59e0b;">— Ámbar:</strong> Filamento incandescente (R aumenta con T).
+          <strong style="color:#22c55e;">— Verde:</strong> Diodo semiconductor (conducción exponencial tras V<sub>umbral</sub>).
+        </p>
+      </div>
+
+      <!-- Resolución interactiva de ejercicios -->
+      <div class="card">
+        <h3>
+          <span>Resolución Interactiva de Ejercicios</span>
+          <span class="badge green" id="ex-score">Aciertos: 0 / 5</span>
+        </h3>
+        <p id="ex-title" style="font-weight:700;color:var(--primary);margin-bottom:0.35rem;"></p>
+        <p id="ex-desc" style="font-size:0.92rem;margin-bottom:0.85rem;"></p>
+        <div class="control-group">
+          <label id="ex-unit-label">Tu respuesta:</label>
+          <input type="number" id="ex-input" step="any" placeholder="Ingresa el valor numérico..." />
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="btn-ex-check">Verificar Respuesta</button>
+          <button class="btn secondary" id="btn-ex-hint">Ver Pista / Fórmula</button>
+          <button class="btn secondary" id="btn-ex-next">Siguiente Ejercicio →</button>
+        </div>
+        <div id="ex-feedback" class="alert"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       MÓDULO 2: RESISTIVIDAD Y CONDUCTIVIDAD
+       ======================================================================= -->
+  <section id="mod2" class="tab-panel">
+    <div class="module-banner">
+      <h2>Módulo 2 · Resistividad, Conductividad y Efecto de la Temperatura</h2>
+      <p>Explora los factores geométricos de la resistencia (R = ρ·L/A), la relación microscópica (E = ρ·J), la clasificación de conductores, semiconductores y aislantes, y la dependencia térmica de los materiales.</p>
+    </div>
+
+    <details class="theory">
+      <summary>📘 Marco Teórico y Ecuaciones Fundamentales del Módulo 2</summary>
+      <div class="theory-grid">
+        <div class="concept-box">
+          <strong>Ley de Pouillet (Geometría)</strong>
+          La resistencia crece con la longitud L y disminuye al aumentar el área transversal A.
+          <span class="formula">R = ρ · (L / A)</span>
+        </div>
+        <div class="concept-box">
+          <strong>Conductividad Eléctrica (σ)</strong>
+          Es el inverso de la resistividad; mide la facilidad con la que un material conduce carga.
+          <span class="formula">σ = 1 / ρ [S/m]</span>
+        </div>
+        <div class="concept-box">
+          <strong>Ley de Ohm Microscópica</strong>
+          Relaciona el campo eléctrico interno E con la densidad de corriente J.
+          <span class="formula">E = ρ · J  ⇔  J = σ · E</span>
+        </div>
+        <div class="concept-box">
+          <strong>Dependencia con la Temperatura</strong>
+          En metales α &gt; 0 (ρ sube con T por agitación térmica). En semiconductores α &lt; 0 (más portadores libres al calentarse).
+          <span class="formula">ρ(T) = ρ₀ [1 + α(T − T₀)]</span>
+        </div>
+      </div>
+    </details>
+
+    <div class="grid-2">
+      <!-- Calculadora geométrica y visualizador del conductor -->
+      <div class="card">
+        <h3><span>Calculadora Geométrica (R = ρ·L/A y E = ρ·J)</span><span class="badge">Visualizador 2D</span></h3>
+        <div class="canvas-wrap">
+          <canvas id="canvas-wire" class="short"></canvas>
+        </div>
+        <div class="grid-2">
+          <div class="control-group">
+            <label>Material Conductor</label>
+            <select id="m2-mat"></select>
+          </div>
+          <div class="control-group">
+            <label>Corriente I (A) para E = ρ·J</label>
+            <input type="number" id="m2-i" value="15" step="any" min="0.01" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="control-group">
+            <label>Longitud L <strong id="lbl-m2-l">50 m</strong></label>
+            <input type="range" id="m2-l" min="1" max="500" step="1" value="50" />
+          </div>
+          <div class="control-group">
+            <label>Diámetro d <strong id="lbl-m2-d">2.0 mm</strong></label>
+            <input type="range" id="m2-d" min="0.3" max="10" step="0.1" value="2.0" />
+          </div>
+        </div>
+        <div class="metrics">
+          <div class="metric"><span>Área (A)</span><strong id="out-m2-a">3.14 mm²</strong></div>
+          <div class="metric"><span>Resistencia (R)</span><strong id="out-m2-r">0.267 Ω</strong></div>
+          <div class="metric"><span>Conductividad (σ)</span><strong id="out-m2-s">5.95×10⁷ S/m</strong></div>
+          <div class="metric"><span>Campo Eléctrico (E)</span><strong id="out-m2-e">0.080 V/m</strong></div>
+        </div>
+      </div>
+
+      <!-- Simulador de influencia de temperatura y gráfica -->
+      <div class="card">
+        <h3><span>Simulador de Temperatura: ρ(T) vs. T</span><span class="badge amber">Comparador Gráfico</span></h3>
+        <div class="canvas-wrap">
+          <canvas id="canvas-temp"></canvas>
+        </div>
+        <div class="grid-2">
+          <div class="control-group">
+            <label>Material A (Curva Azul)</label>
+            <select id="m2-tmat1"></select>
+          </div>
+          <div class="control-group">
+            <label>Material B (Curva Ámbar)</label>
+            <select id="m2-tmat2"></select>
+          </div>
+        </div>
+        <div class="control-group">
+          <label>Temperatura de Operación (T) <strong id="lbl-m2-temp">20 °C</strong></label>
+          <input type="range" id="m2-temp" min="-50" max="300" step="5" value="20" />
+        </div>
+        <div class="metrics">
+          <div class="metric"><span id="tname-1">Material A: ρ(T)</span><strong id="tval-1">-</strong></div>
+          <div class="metric"><span id="tchg-1">Cambio vs 20 °C</span><strong id="tpct-1">0.0%</strong></div>
+          <div class="metric"><span id="tname-2">Material B: ρ(T)</span><strong id="tval-2">-</strong></div>
+          <div class="metric"><span id="tchg-2">Cambio vs 20 °C</span><strong id="tpct-2">0.0%</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Base de datos y comparador de materiales -->
+    <div class="card">
+      <h3><span>Base de Datos y Comparador de Materiales Eléctricos (20 °C)</span><span class="badge">Selección Industrial</span></h3>
+      <div class="filter-bar">
+        <button class="chip active" data-cat="Todos">Todos</button>
+        <button class="chip" data-cat="Conductor">Conductores</button>
+        <button class="chip" data-cat="Semiconductor">Semiconductores</button>
+        <button class="chip" data-cat="Aislante">Aislantes</button>
+        <input type="text" id="m2-search" placeholder="Buscar material o aplicación..." style="max-width:260px;margin-left:auto;" />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Material</th>
+              <th>Clasificación</th>
+              <th>Resistividad ρ₀ (Ω·m)</th>
+              <th>Conductividad σ₀ (S/m)</th>
+              <th>Coef. Térmico α (°C⁻¹)</th>
+              <th>R (100 m, 1 mm²)</th>
+              <th>Aplicación Industrial</th>
+            </tr>
+          </thead>
+          <tbody id="m2-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       MÓDULO 3: IMANES Y PROPIEDADES MAGNÉTICAS DE LA MATERIA
+       ======================================================================= -->
+  <section id="mod3" class="tab-panel">
+    <div class="module-banner">
+      <h2>Módulo 3 · Imanes, Campo Magnético y Propiedades Magnéticas de la Materia</h2>
+      <p>Simula líneas de campo magnético en barra, herradura y electroimán, calcula campos en toroides, analiza el ciclo de histéresis, dominios magnéticos, temperatura de Curie y aplicaciones industriales.</p>
+    </div>
+
+    <details class="theory">
+      <summary>📘 Marco Teórico y Ecuaciones Fundamentales del Módulo 3</summary>
+      <div class="theory-grid">
+        <div class="concept-box">
+          <strong>Imanes y Campo Magnético (B)</strong>
+          Las líneas de campo salen del polo Norte y entran al Sur por fuera del imán, formando lazos cerrados (no existen monopolos).
+          <span class="formula">μ₀ = 4π × 10⁻⁷ T·m/A</span>
+        </div>
+        <div class="concept-box">
+          <strong>Susceptibilidad y Permeabilidad</strong>
+          Relacionan la respuesta magnética del material con el campo aplicado.
+          <span class="formula">μ = μ₀·μᵣ | μᵣ = 1 + χₘ</span>
+        </div>
+        <div class="concept-box">
+          <strong>Tipos de Materiales</strong>
+          Diamagnéticos (χₘ &lt; 0, repelen levemente), Paramagnéticos (χₘ &gt; 0 débil), Ferromagnéticos (χₘ ≫ 0, dominios alineables).
+        </div>
+        <div class="concept-box">
+          <strong>Histéresis y Temperatura de Curie</strong>
+          B<sub>s</sub>: saturación; B<sub>r</sub>: remanencia; H<sub>c</sub>: coercitividad. Al superar T<sub>C</sub>, un ferromagnético se vuelve paramagnético.
+        </div>
+        <div class="concept-box">
+          <strong>Campo Magnético en un Toroide</strong>
+          Confina el flujo magnético en su interior con mínimas pérdidas por dispersión.
+          <span class="formula">B = (μ₀ · μᵣ · N · I) / (2π · r)</span>
+        </div>
+      </div>
+    </details>
+
+    <div class="grid-2">
+      <!-- Simulador de líneas de campo magnético -->
+      <div class="card">
+        <h3><span>Simulador de Líneas de Campo y Brújula Interactiva</span><span class="badge">Mueve el cursor/dedo</span></h3>
+        <div class="canvas-wrap">
+          <canvas id="canvas-magfield" class="tall"></canvas>
+        </div>
+        <div class="grid-2">
+          <div class="control-group">
+            <label>Configuración del Imán</label>
+            <select id="m3-config">
+              <option value="barra">Imán de Barra</option>
+              <option value="herradura">Imán de Herradura</option>
+              <option value="electroiman">Electroimán (Solenoide con Núcleo)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label>Densidad de Líneas <strong id="lbl-m3-lines">14</strong></label>
+            <input type="range" id="m3-lines" min="6" max="22" step="2" value="14" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" id="btn-m3-invert">⇄ Invertir Polaridad (N ↔ S)</button>
+          <span id="compass-readout" style="font-size:0.84rem;color:var(--accent);align-self:center;margin-left:auto;">
+            Pasa el cursor sobre el lienzo para medir ángulo de brújula
+          </span>
+        </div>
+      </div>
+
+      <!-- Simulador de campo en Toroide -->
+      <div class="card">
+        <h3><span>Simulador de Campo Magnético en Toroide</span><span class="badge amber">B = μ₀μᵣNI / 2πr</span></h3>
+        <div class="canvas-wrap">
+          <canvas id="canvas-toroid" class="tall"></canvas>
+        </div>
+        <div class="grid-2">
+          <div class="control-group">
+            <label>Espiras (N) <strong id="lbl-tor-n">200</strong></label>
+            <input type="range" id="tor-n" min="20" max="1000" step="10" value="200" />
+          </div>
+          <div class="control-group">
+            <label>Corriente (I) <strong id="lbl-tor-i">2.5 A</strong></label>
+            <input type="range" id="tor-i" min="0.1" max="15" step="0.1" value="2.5" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="control-group">
+            <label>Radio Medio (r) <strong id="lbl-tor-r">8.0 cm</strong></label>
+            <input type="range" id="tor-r" min="2" max="25" step="0.5" value="8" />
+          </div>
+          <div class="control-group">
+            <label>Material del Núcleo (μᵣ)</label>
+            <select id="tor-core">
+              <option value="1">Aire / Vacío (μᵣ = 1)</option>
+              <option value="600">Ferrita Mn-Zn (μᵣ = 600)</option>
+              <option value="2000" selected>Hierro Dulce (μᵣ = 2000)</option>
+              <option value="4000">Acero al Silicio (μᵣ = 4000)</option>
+            </select>
+          </div>
+        </div>
+        <div class="metrics">
+          <div class="metric"><span>Campo Magnético (B)</span><strong id="out-tor-b">2.50 T</strong></div>
+          <div class="metric"><span>Intensidad H = NI/(2πr)</span><strong id="out-tor-h">994.7 A/m</strong></div>
+          <div class="metric"><span>Permeabilidad (μ)</span><strong id="out-tor-mu">2.51×10⁻³ T·m/A</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Visualizador de Ciclo de Histéresis y Dominios Magnéticos -->
+    <div class="card">
+      <h3><span>Visualizador de Ciclo de Histéresis (B–H), Dominios y Temperatura de Curie</span><span class="badge">Ferromagnetismo</span></h3>
+      <div class="grid-2">
+        <div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-hyst" class="tall"></canvas>
+          </div>
+          <div class="grid-2">
+            <div class="control-group">
+              <label>Tipo de Material Ferromagnético</label>
+              <select id="hyst-type">
+                <option value="blando">Ferromagnético Blando (Transformador · Bajas pérdidas)</option>
+                <option value="duro">Ferromagnético Duro (Imán Permanente · Alta Coercitividad)</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label>Campo Magnetizante (H) <strong id="lbl-hyst-h">0 A/m</strong></label>
+              <input type="range" id="hyst-h" min="-100" max="100" step="2" value="0" />
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn" id="btn-hyst-anim">▶ Animar Ciclo Completo</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-domains" class="tall"></canvas>
+          </div>
+          <div class="control-group">
+            <label>Temperatura del Núcleo vs. T<sub>Curie</sub> (770 °C para Hierro) <strong id="lbl-hyst-temp">25 °C</strong></label>
+            <input type="range" id="hyst-temp" min="20" max="900" step="10" value="25" />
+          </div>
+          <div id="curie-alert" class="alert info show">
+            Estado: <strong>Ferromagnético activo</strong> (T &lt; 770 °C). Los dominios magnéticos se alinean con el campo H.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Comparador de Materiales Magnéticos -->
+    <div class="card">
+      <h3><span>Comparador de Materiales Magnéticos</span><span class="badge">Diamagnéticos · Paramagnéticos · Ferromagnéticos</span></h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Material</th>
+              <th>Tipo</th>
+              <th>Susceptibilidad (χₘ)</th>
+              <th>Permeabilidad Relativa (μᵣ)</th>
+              <th>Temp. de Curie (T<sub>C</sub>)</th>
+              <th>Respuesta ante Campo Externo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Bismuto (Bi)</td><td><span class="badge">Diamagnético</span></td><td>−1.66 × 10⁻⁴</td><td>0.99983</td><td>N/A</td><td>Repulsión débil; expulsa ligeramente líneas de campo.</td></tr>
+            <tr><td>Cobre (Cu)</td><td><span class="badge">Diamagnético</span></td><td>−9.6 × 10⁻⁶</td><td>0.99999</td><td>N/A</td><td>Ligeramente repelido por campos intensos.</td></tr>
+            <tr><td>Aluminio (Al)</td><td><span class="badge amber">Paramagnético</span></td><td>+2.2 × 10⁻⁵</td><td>1.000022</td><td>N/A</td><td>Atracción muy débil; sin magnetización permanente.</td></tr>
+            <tr><td>Platino (Pt)</td><td><span class="badge amber">Paramagnético</span></td><td>+2.6 × 10⁻⁴</td><td>1.00026</td><td>N/A</td><td>Alineación parcial temporal de dipolos atómicos.</td></tr>
+            <tr><td>Hierro Dulce (Fe)</td><td><span class="badge green">Ferromagnético Blando</span></td><td>≈ 2,000</td><td>≈ 2,001</td><td>770 °C</td><td>Fuerte atracción; fácil de magnetizar y desmagnetizar.</td></tr>
+            <tr><td>Acero al Silicio</td><td><span class="badge green">Ferromagnético Blando</span></td><td>≈ 4,000</td><td>≈ 4,001</td><td>740 °C</td><td>Histéresis mínima; ideal para transformadores y motores.</td></tr>
+            <tr><td>Níquel (Ni)</td><td><span class="badge green">Ferromagnético</span></td><td>≈ 600</td><td>≈ 601</td><td>358 °C</td><td>Alta resistencia a corrosión; aleaciones magnéticas.</td></tr>
+            <tr><td>Neodimio (NdFeB)</td><td><span class="badge red">Ferromagnético Duro</span></td><td>Alta remanencia</td><td>≈ 1.05 (en operación)</td><td>310 °C</td><td>Imán permanente de altísima coercitividad y energía.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Biblioteca de Aplicaciones Industriales -->
+    <div class="card">
+      <h3><span>Biblioteca de Aplicaciones Industriales del Magnetismo</span><span class="badge">Ingeniería Industrial</span></h3>
+      <div class="grid-3">
+        <div class="app-card">
+          <h4>🔌 Transformadores Eléctricos</h4>
+          <p>Utilizan núcleos laminados de <strong>acero al silicio</strong> (ferromagnético blando) para transferir energía entre circuitos mediante inducción electromagnética minimizando pérdidas por histéresis y corrientes de Foucault.</p>
+          <small>Propiedad clave: Ciclo de histéresis estrecho y alta μᵣ.</small>
+        </div>
+        <div class="app-card">
+          <h4>⚙️ Motores Eléctricos Industriales</h4>
+          <p>Convierten energía eléctrica en torque mecánico por la interacción entre campos magnéticos del estator y rotor. Impulsan bandas transportadoras, bombas, compresores y brazos robóticos.</p>
+          <small>Propiedad clave: Alta saturación magnética y baja pérdida térmica.</small>
+        </div>
+        <div class="app-card">
+          <h4>📡 Sensores Magnéticos (Efecto Hall / Inductivos)</h4>
+          <p>Detectan velocidad de giro (RPM), posición de pistones neumáticos y proximidad de piezas metálicas en líneas de ensamblaje automatizadas sin contacto físico ni desgaste mecánico.</p>
+          <small>Propiedad clave: Sensibilidad a variaciones locales de flujo B.</small>
+        </div>
+        <div class="app-card">
+          <h4>💾 Almacenamiento Magnético</h4>
+          <p>Los discos duros (HDD) y cintas de respaldo industrial codifican bits (0 y 1) orientando dominios magnéticos microscópicos en películas ferromagnéticas con alta remanencia y coercitividad controlada.</p>
+          <small>Propiedad clave: Alta remanencia (Bᵣ) y estabilidad térmica.</small>
+        </div>
+        <div class="app-card">
+          <h4>🏥 Resonancia Magnética (MRI)</h4>
+          <p>Emplea bobinas superconductoras (resistividad ρ = 0 a temperaturas criogénicas) que generan campos estables de 1.5 a 3.0 Tesla para alinear protones y obtener imágenes médicas de alta resolución.</p>
+          <small>Propiedad clave: Corriente sin pérdidas Joule y campo uniforme.</small>
+        </div>
+        <div class="app-card">
+          <h4>🏗️ Electroimanes Industriales</h4>
+          <p>Grúas electromagnéticas en siderurgia y reciclaje levantan toneladas de chatarra ferrosa activando corriente continua en bobinas de cobre sobre núcleos de hierro dulce de baja remanencia.</p>
+          <small>Propiedad clave: Control encendido/apagado rápido (baja Bᵣ).</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       MÓDULO 4: INTEGRADOR SISTÉMICO (CONECTA MÓDULOS 1, 2 Y 3)
+       ======================================================================= -->
+  <section id="mod4" class="tab-panel">
+    <div class="module-banner">
+      <h2>Módulo 4 · Simulador Integrador de Ingeniería Industrial</h2>
+      <p>Integra los tres módulos en el diseño real de una <strong>Bobina Toroidal Industrial</strong>: selecciona el conductor y su temperatura (Módulo 2) → calcula corriente, densidad J y calor Joule (Módulo 1) → evalúa el campo magnético B, saturación y límite de Curie del núcleo (Módulo 3).</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3><span>Parámetros de Diseño del Sistema</span><span class="badge green">Visión Sistémica</span></h3>
+
+        <p style="font-size:0.84rem;color:var(--primary);font-weight:700;margin-bottom:0.5rem;">PASO 1 · Material Conductor y Geometría (Módulo 2)</p>
+        <div class="grid-3">
+          <div class="control-group">
+            <label>Cable Conductor</label>
+            <select id="int-wire">
+              <option value="Cobre">Cobre</option>
+              <option value="Aluminio">Aluminio</option>
+              <option value="Plata">Plata</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label>Diámetro Cable (mm)</label>
+            <input type="number" id="int-d" value="1.5" step="0.1" min="0.2" />
+          </div>
+          <div class="control-group">
+            <label>Temp. Operación (°C)</label>
+            <input type="number" id="int-t" value="60" step="5" min="-20" max="900" />
+          </div>
+        </div>
+
+        <p style="font-size:0.84rem;color:var(--accent);font-weight:700;margin:0.8rem 0 0.5rem;">PASO 2 · Alimentación Eléctrica (Módulo 1)</p>
+        <div class="grid-2">
+          <div class="control-group">
+            <label>Voltaje DC Aplicado (V)</label>
+            <input type="number" id="int-v" value="12" step="1" min="0.5" />
+          </div>
+          <div class="control-group">
+            <label>Número de Espiras (N)</label>
+            <input type="number" id="int-n" value="250" step="10" min="10" />
+          </div>
+        </div>
+
+        <p style="font-size:0.84rem;color:var(--purple);font-weight:700;margin:0.8rem 0 0.5rem;">PASO 3 · Núcleo Magnético Toroidal (Módulo 3)</p>
+        <div class="grid-2">
+          <div class="control-group">
+            <label>Material del Núcleo</label>
+            <select id="int-core">
+              <option value="iron">Hierro Dulce (μᵣ=2000, Bsat=2.1T, Tc=770°C)</option>
+              <option value="sisteel">Acero al Silicio (μᵣ=4000, Bsat=1.9T, Tc=740°C)</option>
+              <option value="ferrite">Ferrita Mn-Zn (μᵣ=600, Bsat=0.45T, Tc=210°C)</option>
+              <option value="air">Núcleo de Aire (μᵣ=1, sin saturación)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label>Radio Medio Toroide (cm)</label>
+            <input type="number" id="int-r" value="10" step="1" min="2" />
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn" id="btn-calc-int">Ejecutar Simulación Integrada</button>
+        </div>
+        <div id="int-err" class="alert error"></div>
+      </div>
+
+      <div class="card">
+        <h3><span>Resultados y Diagnóstico de Ingeniería</span><span class="badge amber">Reporte Técnico</span></h3>
+        <div class="metrics">
+          <div class="metric"><span>Longitud Estimada (L)</span><strong id="res-int-l">-</strong></div>
+          <div class="metric"><span>Resistencia R(T)</span><strong id="res-int-rt">-</strong></div>
+          <div class="metric"><span>Corriente (I = V/R)</span><strong id="res-int-i">-</strong></div>
+          <div class="metric"><span>Densidad (J)</span><strong id="res-int-j">-</strong></div>
+          <div class="metric"><span>Potencia Joule (P)</span><strong id="res-int-p">-</strong></div>
+          <div class="metric"><span>Campo Magnético (B)</span><strong id="res-int-b">-</strong></div>
+        </div>
+
+        <div id="int-diag-thermal" class="alert show info" style="margin-top:1rem;"></div>
+        <div id="int-diag-mag" class="alert show info"></div>
+        <p style="font-size:0.82rem;color:var(--muted);margin-top:0.85rem;">
+          *Supuesto geométrico: cada espira alrededor de la sección toroidal consume ~12 cm de longitud de conductor (L = N × 0.12 m). Límite seguro recomendado de densidad de corriente en bobinados industriales de cobre: J ≤ 6 A/mm².
+        </p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <strong>ElectroMag Lab</strong> · Proyecto Integrador de Electricidad y Magnetismo · Ingeniería Industrial<br />
+  Constantes físicas usadas: e = 1.602×10⁻¹⁹ C · μ₀ = 4π×10⁻⁷ T·m/A · T₀ = 20 °C
+</footer>
+
+<script>
+/* ============================================================================
+   CONSTANTES FÍSICAS Y BASE DE DATOS DE MATERIALES
+   ============================================================================ */
+const CONST = {
+  E_CHARGE: 1.602176634e-19,      // Carga elemental [C]
+  MU_0: 4 * Math.PI * 1e-7,       // Permeabilidad del vacío [T·m/A]
+  T0: 20                          // Temperatura de referencia [°C]
+};
+
+// Base de datos de materiales eléctricos (Módulo 2)
+const MATERIALS = [
+  { name: "Plata (Ag)",       cat: "Conductor",     rho0: 1.59e-8,  alpha: 0.0038,   color: "#e2e8f0", app: "Contactos de alta precisión, electrónica aeroespacial" },
+  { name: "Cobre (Cu)",       cat: "Conductor",     rho0: 1.68e-8,  alpha: 0.00393,  color: "#f97316", app: "Cableado industrial, bobinados de motores y transformadores" },
+  { name: "Oro (Au)",         cat: "Conductor",     rho0: 2.44e-8,  alpha: 0.0034,   color: "#facc15", app: "Conectores anticorrosivos, microcircuitos" },
+  { name: "Aluminio (Al)",    cat: "Conductor",     rho0: 2.82e-8,  alpha: 0.0039,   color: "#94a3b8", app: "Líneas de transmisión aérea de alta tensión (ligero)" },
+  { name: "Tungsteno (W)",    cat: "Conductor",     rho0: 5.60e-8,  alpha: 0.0045,   color: "#64748b", app: "Filamentos, electrodos de soldadura TIG" },
+  { name: "Hierro (Fe)",      cat: "Conductor",     rho0: 9.71e-8,  alpha: 0.0065,   color: "#78716c", app: "Estructuras conductoras, núcleos magnéticos" },
+  { name: "Nicrom (Ni-Cr)",   cat: "Conductor",     rho0: 1.10e-6,  alpha: 0.0004,   color: "#a8a29e", app: "Resistencias calefactoras, hornos industriales" },
+  { name: "Carbono (Grafito)",cat: "Semiconductor", rho0: 3.50e-5,  alpha: -0.0005,  color: "#334155", app: "Escobillas de motores, resistores de potencia" },
+  { name: "Germanio (Ge)",    cat: "Semiconductor", rho0: 0.46,     alpha: -0.048,   color: "#6366f1", app: "Sensores infrarrojos, transistores de alta frecuencia" },
+  { name: "Silicio (Si)",     cat: "Semiconductor", rho0: 640,      alpha: -0.075,   color: "#3b82f6", app: "Microprocesadores, celdas solares, electrónica de potencia" },
+  { name: "Vidrio",           cat: "Aislante",      rho0: 1.0e12,   alpha: 0,        color: "#38bdf8", app: "Aisladores en torres de distribución eléctrica" },
+  { name: "Caucho / PVC",     cat: "Aislante",      rho0: 1.0e14,   alpha: 0,        color: "#1e293b", app: "Recubrimiento dieléctrico de cables y equipo de protección" }
+];
+
+// Formateador científico legible
+function fmtSci(val, dec = 2) {
+  if (!isFinite(val)) return "—";
+  if (val === 0) return "0";
+  const abs = Math.abs(val);
+  if (abs >= 0.01 && abs < 10000) return val.toFixed(dec);
+  const exp = Math.floor(Math.log10(abs));
+  const mant = val / Math.pow(10, exp);
+  return `${mant.toFixed(dec)}×10^${exp}`;
+}
+
+// Utilidad para ajustar resolución Retina/HiDPI en Canvas
+function prepCanvas(canvas) {
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  if (rect.width === 0 || rect.height === 0) return null;
+  if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+  }
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w: rect.width, h: rect.height };
+}
+
+/* ============================================================================
+   NAVEGACIÓN POR PESTAÑAS
+   ============================================================================ */
+document.querySelectorAll(".nav-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(btn.dataset.tab).classList.add("active");
+    // Redibujar gráficos de la pestaña activa
+    requestAnimationFrame(redrawAll);
+  });
+});
+
+window.addEventListener("resize", () => requestAnimationFrame(redrawAll));
+
+/* ============================================================================
+   MÓDULO 1: SIMULADOR DE FLUJO, CALCULADORAS, GRÁFICA Y EJERCICIOS
+   ============================================================================ */
+const electronState = {
+  offset: 0,
+  electrons: Array.from({ length: 28 }, (_, i) => i / 28)
+};
+
+function updateSim1Readouts() {
+  const V = parseFloat(document.getElementById("m1-v").value);
+  const R = parseFloat(document.getElementById("m1-r").value);
+  document.getElementById("lbl-m1-v").textContent = `${V.toFixed(1)} V`;
+  document.getElementById("lbl-m1-r").textContent = `${R} Ω`;
+  const I = V / R;
+  const P = V * I;
+  const electronsPerSec = I / CONST.E_CHARGE;
+  // Velocidad de deriva en cobre (n = 8.49e28, A = 1 mm² = 1e-6 m²)
+  const vd_mm_s = (I / (8.49e28 * CONST.E_CHARGE * 1e-6)) * 1000;
+
+  document.getElementById("sim1-i").textContent = `${I.toFixed(2)} A`;
+  document.getElementById("sim1-q").textContent = `${fmtSci(electronsPerSec, 2)} e⁻/s`;
+  document.getElementById("sim1-vd").textContent = `${vd_mm_s.toFixed(3)} mm/s`;
+  document.getElementById("sim1-p").textContent = `${P.toFixed(2)} W`;
+}
+
+function drawElectronSim() {
+  const canvas = document.getElementById("canvas-electrons");
+  const info = prepCanvas(canvas);
+  if (!info) return;
+  const { ctx, w, h } = info;
+
+  const V = parseFloat(document.getElementById("m1-v").value);
+  const R = parseFloat(document.getElementById("m1-r").value);
+  const mode = document.getElementById("m1-flow-mode").value;
+  const I = V / R;
+
+  ctx.clearRect(0, 0, w, h);
+
+  // Coordenadas del conductor (cable horizontal)
+  const padX = 75;
+  const pipeY = h / 2;
+  const pipeH = 56;
+  const pipeW = w - padX * 2;
+
+  // Terminales (-) izquierda y (+) derecha
+  ctx.fillStyle = "#1e293b";
+  ctx.fillRect(15, pipeY - 38, 55, 76);
+  ctx.fillRect(w - 70, pipeY - 38, 55, 76);
+  ctx.strokeStyle = "#38bdf8";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(15, pipeY - 38, 55, 76);
+  ctx.strokeStyle = "#ef4444";
+  ctx.strokeRect(w - 70, pipeY - 38, 55, 76);
+
+  ctx.font = "bold 24px sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = "#38bdf8";
+  ctx.fillText("−", 42, pipeY);
+  ctx.fillStyle = "#ef4444";
+  ctx.fillText("+", w - 42, pipeY);
+
+  // Cuerpo del conductor
+  const grad = ctx.createLinearGradient(0, pipeY - pipeH / 2, 0, pipeY + pipeH / 2);
+  grad.addColorStop(0, "#1e293b");
+  grad.addColorStop(0.5, "#334155");
+  grad.addColorStop(1, "#0f172a");
+  ctx.fillStyle = grad;
+  ctx.fillRect(padX, pipeY - pipeH / 2, pipeW, pipeH);
+  ctx.strokeStyle = "#64748b";
+  ctx.strokeRect(padX, pipeY - pipeH / 2, pipeW, pipeH);
+
+  // Avanzar partículas según la intensidad I
+  const speed = Math.min(I * 0.0022, 0.025);
+  electronState.offset = (electronState.offset + speed) % 1;
+
+  // Dibujar flujo de electrones (- -> + : izquierda a derecha)
+  if (mode === "both" || mode === "electrons") {
+    for (let i = 0; i < 20; i++) {
+      const frac = (i / 20 + electronState.offset) % 1;
+      const x = padX + frac * pipeW;
+      const row = (i % 3) - 1;
+      const y = pipeY + row * 15;
+      ctx.beginPath();
+      ctx.arc(x, y, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = "#38bdf8";
+      ctx.fill();
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 9px sans-serif";
+      ctx.fillText("−", x, y + 0.5);
+    }
+    ctx.fillStyle = "#38bdf8";
+    ctx.font = "bold 12px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("Flujo real de electrones (e⁻): − ⟶ +", w / 2, pipeY - pipeH / 2 - 14);
+  }
+
+  // Dibujar corriente convencional (+ -> - : derecha a izquierda)
+  if (mode === "both" || mode === "conventional") {
+    ctx.strokeStyle = "#f59e0b";
+    ctx.fillStyle = "#f59e0b";
+    ctx.lineWidth = 2.5;
+    for (let i = 0; i < 6; i++) {
+      const frac = 1 - ((i / 6 + electronState.offset * 0.85) % 1);
+      const x = padX + 20 + frac * (pipeW - 40);
+      const y = pipeY + pipeH / 2 + 20;
+      ctx.beginPath();
+      ctx.moveTo(x + 14, y);
+      ctx.lineTo(x - 14, y);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x - 16, y);
+      ctx.lineTo(x - 8, y - 5);
+      ctx.lineTo(x - 8, y + 5);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.font = "bold 12px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("Corriente convencional (I): + ⟶ −", w / 2, pipeY + pipeH / 2 + 38);
+  }
+}
+
+// Loop de animación continuo para M1 (ligero)
+function animLoop() {
+  if (document.getElementById("mod1").classList.contains("active")) {
+    drawElectronSim();
+  }
+  requestAnimationFrame(animLoop);
+}
+
+["m1-v", "m1-r", "m1-flow-mode"].forEach(id => {
+  document.getElementById(id).addEventListener("input", updateSim1Readouts);
+});
+
+// Calculadora Ley de Ohm + J + vd
+document.getElementById("ohm-solve").addEventListener("change", (e) => {
+  const target = e.target.value;
+  document.getElementById("ohm-v").disabled = (target === "V");
+  document.getElementById("ohm-i").disabled = (target === "I");
+  document.getElementById("ohm-r").disabled = (target === "R");
+});
+
+document.getElementById("btn-calc-ohm").addEventListener("click", () => {
+  const target = document.getElementById("ohm-solve").value;
+  const err = document.getElementById("ohm-err");
+  err.classList.remove("show");
+
+  let V = parseFloat(document.getElementById("ohm-v").value);
+  let I = parseFloat(document.getElementById("ohm-i").value);
+  let R = parseFloat(document.getElementById("ohm-r").value);
+  const A_mm2 = parseFloat(document.getElementById("ohm-a").value);
+  const n_e28 = parseFloat(document.getElementById("ohm-n").value);
+
+  if (A_mm2 <= 0 || isNaN(A_mm2) || n_e28 <= 0 || isNaN(n_e28)) {
+    err.textContent = "Error: El área (A) y la densidad de portadores (n) deben ser valores positivos.";
+    err.classList.add("show");
+    return;
+  }
+
+  if (target === "I") {
+    if (isNaN(V) || isNaN(R) || R <= 0) {
+      err.textContent = "Error: Ingresa un Voltaje válido y una Resistencia mayor que 0 Ω.";
+      err.classList.add("show"); return;
+    }
+    I = V / R;
+    document.getElementById("ohm-i").value = I.toFixed(4);
+  } else if (target === "V") {
+    if (isNaN(I) || isNaN(R) || R < 0) {
+      err.textContent = "Error: Ingresa valores numéricos válidos para Corriente y Resistencia.";
+      err.classList.add("show"); return;
+    }
+    V = I * R;
+    document.getElementById("ohm-v").value = V.toFixed(4);
+  } else {
+    if (isNaN(V) || isNaN(I) || I === 0) {
+      err.textContent = "Error: La corriente no puede ser 0 A al calcular la resistencia (división por cero).";
+      err.classList.add("show"); return;
+    }
+    R = V / I;
+    if (R < 0) {
+      err.textContent = "Error: La resistencia resultante es negativa; verifica los signos.";
+      err.classList.add("show"); return;
+    }
+    document.getElementById("ohm-r").value = R.toFixed(4);
+  }
+
+  const A_m2 = A_mm2 * 1e-6;
+  const J = Math.abs(I) / A_m2;
+  const n = n_e28 * 1e28;
+  const vd_mm_s = (J / (n * CONST.E_CHARGE)) * 1000;
+
+  document.getElementById("out-ohm-v").textContent = `${V.toFixed(2)} V`;
+  document.getElementById("out-ohm-i").textContent = `${I.toFixed(3)} A`;
+  document.getElementById("out-ohm-r").textContent = `${R.toFixed(2)} Ω`;
+  document.getElementById("out-ohm-j").textContent = `${fmtSci(J, 2)} A/m²`;
+  document.getElementById("out-ohm-vd").textContent = `${vd_mm_s.toFixed(4)} mm/s`;
+});
+
+// Calculadora de Potencia y Energía
+document.getElementById("btn-calc-pow").addEventListener("click", () => {
+  const V = parseFloat(document.getElementById("pow-v").value);
+  const I = parseFloat(document.getElementById("pow-i").value);
+  const t = parseFloat(document.getElementById("pow-t").value);
+  const cost = parseFloat(document.getElementById("pow-cost").value);
+  const err = document.getElementById("pow-err");
+  err.classList.remove("show");
+
+  if ([V, I, t, cost].some(v => isNaN(v) || v < 0)) {
+    err.textContent = "Error: Todos los parámetros deben ser valores numéricos no negativos.";
+    err.classList.add("show");
+    return;
+  }
+  const P_W = V * I;
+  const P_kW = P_W / 1000;
+  const E_kWh = P_kW * t;
+  const E_MJ = (P_W * t * 3600) / 1e6;
+  const totalCost = E_kWh * cost;
+
+  document.getElementById("out-pow-w").textContent = `${P_W.toFixed(1)} W (${P_kW.toFixed(2)} kW)`;
+  document.getElementById("out-pow-j").textContent = `${E_MJ.toFixed(2)} MJ`;
+  document.getElementById("out-pow-kwh").textContent = `${E_kWh.toFixed(2)} kWh`;
+  document.getElementById("out-pow-mxn").textContent = `$${totalCost.toFixed(2)}`;
+});
+
+// Gráfica Óhmico vs No Óhmico
+function drawOhmicChart() {
+  const canvas = document.getElementById("canvas-ohmic");
+  const info = prepCanvas(canvas);
+  if (!info) return;
+  const { ctx, w, h } = info;
+  const R = parseFloat(document.getElementById("ohmic-r").value);
+  document.getElementById("lbl-ohmic-r").textContent = `${R} Ω`;
+
+  ctx.clearRect(0, 0, w, h);
+  const pad = { l: 48, r: 20, t: 20, b: 36 };
+  const gw = w - pad.l - pad.r;
+  const gh = h - pad.t - pad.b;
+
+  // Ejes
+  ctx.strokeStyle = "#475569";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(pad.l, pad.t);
+  ctx.lineTo(pad.l, pad.t + gh);
+  ctx.lineTo(pad.l + gw, pad.t + gh);
+  ctx.stroke();
+
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "11px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("Voltaje V (0 a 10 V)", pad.l + gw / 2, h - 8);
+  ctx.save();
+  ctx.translate(14, pad.t + gh / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText("Corriente I (A)", 0, 0);
+  ctx.restore();
+
+  const maxV = 10;
+  const maxI = 3.0;
+  const toX = v => pad.l + (v / maxV) * gw;
+  const toY = i => pad.t + gh - Math.min(i / maxI, 1) * gh;
+
+  // 1. Óhmico: I = V / R
+  ctx.strokeStyle = "#38bdf8";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  for (let v = 0; v <= maxV; v += 0.2) {
+    const i = v / R;
+    if (v === 0) ctx.moveTo(toX(v), toY(i)); else ctx.lineTo(toX(v), toY(i));
+  }
+  ctx.stroke();
+
+  // 2. Filamento no óhmico: I = 0.65 * sqrt(V)
+  ctx.strokeStyle = "#f59e0b";
+  ctx.beginPath();
+  for (let v = 0; v <= maxV; v += 0.2) {
+    const i = 0.65 * Math.sqrt(v);
+    if (v === 0) ctx.moveTo(toX(v), toY(i)); else ctx.lineTo(toX(v), toY(i));
+  }
+  ctx.stroke();
+
+  // 3. Diodo no óhmico: conducción tras ~2V escalado para visualización didáctica
+  ctx.strokeStyle = "#22c55e";
+  ctx.beginPath();
+  for (let v = 0; v <= maxV; v += 0.2) {
+    const i = v < 2.2 ? 0.02 * v : 0.044 + 0.035 * Math.pow(v - 2.2, 2.2);
+    if (v === 0) ctx.moveTo(toX(v), toY(i)); else ctx.lineTo(toX(v), toY(i));
+  }
+  ctx.stroke();
+}
+document.getElementById("ohmic-r").addEventListener("input", drawOhmicChart);
+
+// Banco de ejercicios interactivos Módulo 1
+const EXERCISES_M1 = [
+  {
+    title: "Ejercicio 1 · Flujo de Carga (I = ΔQ / Δt)",
+    desc: "Por un cable industrial circulan 360 Coulombs de carga durante 1 minuto (60 s). ¿Cuál es la intensidad de corriente eléctrica en Amperes (A)?",
+    unit: "Amperes (A)",
+    answer: 6,
+    tol: 0.1,
+    hint: "Usa I = ΔQ / Δt = 360 C / 60 s."
+  },
+  {
+    title: "Ejercicio 2 · Ley de Ohm en Motor DC",
+    desc: "Un devanado de resistencia 24 Ω se conecta a una fuente industrial de 120 V. Calcula la corriente que circula en Amperes (A).",
+    unit: "Amperes (A)",
+    answer: 5,
+    tol: 0.1,
+    hint: "Despeja I = V / R = 120 V / 24 Ω."
+  },
+  {
+    title: "Ejercicio 3 · Potencia Eléctrica en Horno Resistivo",
+    desc: "Un calefactor resistivo consume 10 A conectado a una línea de 220 V. ¿Cuál es su potencia eléctrica en kilowatts (kW)?",
+    unit: "Kilowatts (kW)",
+    answer: 2.2,
+    tol: 0.05,
+    hint: "Calcula P = V · I = 220 × 10 = 2200 W, luego divide entre 1000 para obtener kW."
+  },
+  {
+    title: "Ejercicio 4 · Densidad de Corriente (J = I / A)",
+    desc: "Un conductor de sección transversal A = 4 mm² transporta una corriente de 20 A. ¿Cuál es la densidad de corriente J en A/mm²?",
+    unit: "A/mm²",
+    answer: 5,
+    tol: 0.1,
+    hint: "Divide directamente J = I / A = 20 A / 4 mm²."
+  },
+  {
+    title: "Ejercicio 5 · Consumo Energético en Turno",
+    desc: "Una máquina de 3.5 kW trabaja continuamente durante un turno de 8 horas. ¿Cuánta energía consume en kWh?",
+    unit: "kWh",
+    answer: 28,
+    tol: 0.2,
+    hint: "Usa E = P · t = 3.5 kW × 8 h."
+  }
+];
+
+let exIdx = 0;
+const exSolved = new Set();
+
+function loadExercise() {
+  const ex = EXERCISES_M1[exIdx];
+  document.getElementById("ex-title").textContent = ex.title;
+  document.getElementById("ex-desc").textContent = ex.desc;
+  document.getElementById("ex-unit-label").textContent = `Tu respuesta (${ex.unit}):`;
+  document.getElementById("ex-input").value = "";
+  const fb = document.getElementById("ex-feedback");
+  fb.className = "alert";
+  fb.textContent = "";
+}
+
+document.getElementById("btn-ex-check").addEventListener("click", () => {
+  const ex = EXERCISES_M1[exIdx];
+  const val = parseFloat(document.getElementById("ex-input").value);
+  const fb = document.getElementById("ex-feedback");
+  if (isNaN(val)) {
+    fb.className = "alert error show";
+    fb.textContent = "Por favor ingresa un número válido.";
+    return;
+  }
+  if (Math.abs(val - ex.answer) <= ex.tol) {
+    exSolved.add(exIdx);
+    document.getElementById("ex-score").textContent = `Aciertos: ${exSolved.size} / ${EXERCISES_M1.length}`;
+    fb.className = "alert success show";
+    fb.textContent = `¡Correcto! La respuesta exacta es ${ex.answer} ${ex.unit}. (${ex.hint})`;
+  } else {
+    fb.className = "alert error show";
+    fb.textContent = `Incorrecto. Revisa tus unidades y cálculos. Puedes presionar "Ver Pista / Fórmula".`;
+  }
+});
+
+document.getElementById("btn-ex-hint").addEventListener("click", () => {
+  const ex = EXERCISES_M1[exIdx];
+  const fb = document.getElementById("ex-feedback");
+  fb.className = "alert info show";
+  fb.textContent = `Pista: ${ex.hint}`;
+});
+
+document.getElementById("btn-ex-next").addEventListener("click", () => {
+  exIdx = (exIdx + 1) % EXERCISES_M1.length;
+  loadExercise();
+});
+
+/* ============================================================================
+   MÓDULO 2: RESISTIVIDAD, GEOMETRÍA, TEMPERATURA Y BASE DE DATOS
+   ============================================================================ */
+function calcRhoAtT(mat, T) {
+  const dT = T - CONST.T0;
+  // Para metales/conductores: modelo lineal exacto ρ(T) = ρ0[1 + α(T - T0)]
+  // Para semiconductores (α < 0): decaimiento exponencial físico para evitar ρ < 0
+  if (mat.alpha < 0) {
+    return mat.rho0 * Math.exp(mat.alpha * dT);
+  }
+  return Math.max(mat.rho0 * (1 + mat.alpha * dT), mat.rho0 * 0.05);
+}
+
+function initModule2Selects() {
+  const selGeom = document.getElementById("m2-mat");
+  const selT1 = document.getElementById("m2-tmat1");
+  const selT2 = document.getElementById("m2-tmat2");
+
+  MATERIALS.forEach((m, i) => {
+    if (m.cat === "Conductor" || m.name.includes("Carbono")) {
+      selGeom.add(new Option(`${m.name} (${m.cat})`, i));
+    }
+    if (m.cat !== "Aislante") {
+      selT1.add(new Option(m.name, i));
+      selT2.add(new Option(m.name, i));
+    }
+  });
+  selGeom.value = "1"; // Cobre
+  selT1.value = "1";   // Cobre
+  selT2.value = "7";   // Carbono (α negativo para contraste)
+}
+
+function updateWireCalc() {
+  const mat = MATERIALS[parseInt(document.getElementById("m2-mat").value)];
+  const L = parseFloat(document.getElementById("m2-l").value);
+  const d_mm = parseFloat(document.getElementById("m2-d").value);
+  const I = Math.max(parseFloat(document.getElementById("m2-i").value) || 0, 0);
+
+  document.getElementById("lbl-m2-l").textContent = `${L} m`;
+  document.getElementById("lbl-m2-d").textContent = `${d_mm.toFixed(1)} mm`;
+
+  const r_m = (d_mm / 2) * 1e-3;
+  const A_m2 = Math.PI * r_m * r_m;
+  const A_mm2 = A_m2 * 1e6;
+  const R = mat.rho0 * (L / A_m2);
+  const sigma = 1 / mat.rho0;
+  const J = I / A_m2;
+  const E = mat.rho0 * J;
+
+  document.getElementById("out-m2-a").textContent = `${A_mm2.toFixed(2)} mm²`;
+  document.getElementById("out-m2-r").textContent = `${fmtSci(R, 3)} Ω`;
+  document.getElementById("out-m2-s").textContent = `${fmtSci(sigma, 2)} S/m`;
+  document.getElementById("out-m2-e").textContent = `${fmtSci(E, 3)} V/m`;
+
+  drawWireCanvas(mat, L, d_mm, R);
+}
+
+function drawWireCanvas(mat, L, d_mm, R) {
+  const canvas = document.getElementById("canvas-wire");
+  const info = prepCanvas(canvas);
+  if (!info) return;
+  const { ctx, w, h } = info;
+  ctx.clearRect(0, 0, w, h);
+
+  const wireW = 80 + (L / 500) * (w - 170);
+  const wireH = 14 + (d_mm / 10) * 62;
+  const x0 = (w - wireW) / 2;
+  const y0 = h / 2;
+
+  // Cuerpo cilíndrico
+  const grad = ctx.createLinearGradient(0, y0 - wireH / 2, 0, y0 + wireH / 2);
+  grad.addColorStop(0, "#ffffff55");
+  grad.addColorStop(0.35, mat.color);
+  grad.addColorStop(1, "#0f172a");
+
+  ctx.fillStyle = grad;
+  ctx.fillRect(x0, y0 - wireH / 2, wireW, wireH);
+
+  // Elipses de extremos
+  ctx.beginPath();
+  ctx.ellipse(x0, y0, 8, wireH / 2, 0, 0, Math.PI * 2);
+  ctx.fillStyle = mat.color;
+  ctx.fill();
+  ctx.strokeStyle = "#fff";
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.ellipse(x0 + wireW, y0, 8, wireH / 2, 0, 0, Math.PI * 2);
+  ctx.fillStyle = "#1e293b";
+  ctx.fill();
+  ctx.stroke();
+
+  // Cotas geométricas
+  ctx.fillStyle = "#e2e8f0";
+  ctx.font = "bold 12px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(`L = ${L} m`, w / 2, y0 - wireH / 2 - 14);
+  ctx.fillText(`d = ${d_mm.toFixed(1)} mm  |  R = ${fmtSci(R, 3)} Ω`, w / 2, y0 + wireH / 2 + 24);
+}
+
+function updateTempSim() {
+  const m1 = MATERIALS[parseInt(document.getElementById("m2-tmat1").value)];
+  const m2 = MATERIALS[parseInt(document.getElementById("m2-tmat2").value)];
+  const T = parseFloat(document.getElementById("m2-temp").value);
+  document.getElementById("lbl-m2-temp").textContent = `${T} °C`;
+
+  const r1 = calcRhoAtT(m1, T);
+  const r2 = calcRhoAtT(m2, T);
+  const p1 = ((r1 - m1.rho0) / m1.rho0) * 100;
+  const p2 = ((r2 - m2.rho0) / m2.rho0) * 100;
+
+  document.getElementById("tname-1").textContent = `${m1.name}: ρ(T)`;
+  document.getElementById("tval-1").textContent = `${fmtSci(r1, 2)} Ω·m`;
+  document.getElementById("tpct-1").textContent = `${p1 >= 0 ? "+" : ""}${p1.toFixed(1)}%`;
+
+  document.getElementById("tname-2").textContent = `${m2.name}: ρ(T)`;
+  document.getElementById("tval-2").textContent = `${fmtSci(r2, 2)} Ω·m`;
+  document.getElementById("tpct-2").textContent = `${p2 >= 0 ? "+" : ""}${p2.toFixed(1)}%`;
+
+  drawTempChart(m1, m2, T);
+}
+
+function drawTempChart(m1, m2, Tcur) {
+  const canvas = document.getElementById("canvas-temp");
+  const info = prepCanvas(canvas);
+  if (!info) return;
+  const { ctx, w, h } = info;
+  ctx.clearRect(0, 0, w, h);
+
+  const pad = { l: 52, r: 20, t: 24, b: 36 };
+  const gw = w - pad.l - pad.r;
+  const gh = h - pad.t - pad.b;
+
+  const tMin = -50, tMax = 300;
+  // Graficamos razón normalizada ρ(T)/ρ₀ para poder comparar materiales con órdenes de magnitud distintos
+  let maxRatio = 2.5;
+  [m1, m2].forEach(m => {
+    for (let t = tMin; t <= tMax; t += 25) {
+      maxRatio = Math.max(maxRatio, calcRhoAtT(m, t) / m.rho0);
+    }
+  });
+  maxRatio = Math.min(maxRatio * 1.1, 6);
+
+  const toX = t => pad.l + ((t - tMin) / (tMax - tMin)) * gw;
+  const toY = ratio => pad.t + gh - (Math.min(ratio, maxRatio) / maxRatio) * gh;
+
+  // Cuadrícula y línea de referencia ρ/ρ0 = 1
+  ctx.strokeStyle = "#334155";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(pad.l, pad.t);
+  ctx.lineTo(pad.l, pad.t + gh);
+  ctx.lineTo(pad.l + gw, pad.t + gh);
+  ctx.stroke();
+
+  ctx.setLineDash([4, 4]);
+  ctx.strokeStyle = "#475569";
+  ctx.beginPath();
+  ctx.moveTo(pad.l, toY(1));
+  ctx.lineTo(pad.l + gw, toY(1));
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Curvas
+  function plotMat(mat, color) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (let t = tMin; t <= tMax; t += 5) {
+      const ratio = calcRhoAtT(mat, t) / mat.rho0;
+      const x = toX(t), y = toY(ratio);
+      if (t === tMin) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+  plotMat(m1, "#38bdf8");
+  plotMat(m2, "#f59e0b");
+
+  // Línea vertical de temperatura seleccionada
+  const xCur = toX(Tcur);
+  ctx.strokeStyle = "#22c55e";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(xCur, pad.t);
+  ctx.lineTo(xCur, pad.t + gh);
+  ctx.stroke();
+
+  // Puntos actuales
+  [ [m1, "#38bdf8"], [m2, "#f59e0b"] ].forEach(([m, col]) => {
+    const r = calcRhoAtT(m, Tcur) / m.rho0;
+    ctx.beginPath();
+    ctx.arc(xCur, toY(r), 5, 0, Math.PI * 2);
+    ctx.fillStyle = col;
+    ctx.fill();
+  });
+
+  // Etiquetas
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "11px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("Temperatura T (−50 °C a 300 °C)", pad.l + gw / 2, h - 8);
+  ctx.textAlign = "right";
+  ctx.fillText("1.0×", pad.l - 6, toY(1) + 4);
+  ctx.fillText(`${maxRatio.toFixed(1)}×`, pad.l - 6, pad.t + 8);
+  ctx.save();
+  ctx.translate(14, pad.t + gh / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.textAlign = "center";
+  ctx.fillText("Razón ρ(T) / ρ₀", 0, 0);
+  ctx.restore();
+}
+
+// Tabla filtrable de materiales
+let activeCat = "Todos";
+function renderMaterialsTable() {
+  const q = document.getElementById("m2-search").value.toLowerCase();
+  const tbody = document.getElementById("m2-table-body");
+  tbody.innerHTML = "";
+  MATERIALS.filter(m => {
+    const okCat = activeCat === "Todos" || m.cat === activeCat;
+    const okQ = m.name.toLowerCase().includes(q) || m.app.toLowerCase().includes(q);
+    return okCat && okQ;
+  }).forEach(m => {
+    const sigma = 1 / m.rho0;
+    const R_std = m.rho0 * (100 / 1e-6); // L=100m, A=1mm²
+    const badgeClass = m.cat === "Conductor" ? "green" : (m.cat === "Semiconductor" ? "amber" : "");
+    tbody.innerHTML += `
+      <tr>
+        <td><strong>${m.name}</strong></td>
+        <td><span class="badge ${badgeClass}">${m.cat}</span></td>
+        <td>${fmtSci(m.rho0, 2)}</td>
+        <td>${fmtSci(sigma, 2)}</td>
+        <td>${m.alpha}</td>
+        <td>${fmtSci(R_std, 2)} Ω</td>
+        <td>${m.app}</td>
+      </tr>
+    `;
+  });
+}
+
+document.querySelectorAll(".chip").forEach(chip => {
+  chip.addEventListener("click", () => {
+    document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+    chip.classList.add("active");
+    activeCat = chip.dataset.cat;
+    renderMaterialsTable();
+  });
+});
+document.getElementById("m2-search").addEventListener("input", renderMaterialsTable);
+["m2-mat", "m2-l", "m2-d", "m2-i"].forEach(id => document.getElementById(id).addEventListener("input", updateWireCalc));
+["m2-tmat1", "m2-tmat2", "m2-temp"].forEach(id => document.getElementById(id).addEventListener("input", updateTempSim));
+
+/* ============================================================================
+   MÓDULO 3: CAMPO MAGNÉTICO, TOROIDE, HISTÉRESIS Y DOMINIOS
+   ============================================================================ */
+let magPolarity = 1; // +1 normal, -1 invertido
+let compassPos = null;
+
+function getPoles(config, w, h) {
+  const cx = w / 2, cy = h / 2;
+  if (config === "barra" || config === "electroiman") {
+    return [
+      { x: cx - 75, y: cy, q: 1 * magPolarity },
+      { x: cx + 75, y: cy, q: -1 * magPolarity }
+    ];
+  } else {
+    // Herradura: polos N y S apuntando hacia arriba
+    return [
+      { x: cx - 55, y: cy - 45, q: 1 * magPolarity },
+      { x: cx + 55, y: cy - 45, q: -1 * magPolarity }
+    ];
+  }
+}
+
+function fieldAt(x, y, poles) {
+  let bx = 0, by = 0;
+  for (const p of poles) {
+    const dx = x - p.x;
+    const dy = y - p.y;
+    const r2 = dx * dx + dy * dy + 220; // suavizado en el núcleo del polo
+    const r3 = Math.pow(r2, 1.5);
+    bx += (p.q * dx) / r3;
+    by += (p.q * dy) / r3;
+  }
+  return { bx, by };
+}
+
+function drawMagField() {
+  const canvas = document.getElementById("canvas-magfield");
+  const info = prepCanvas(canvas);
+  if (!info) return;
+  const { ctx, w, h } = info;
+  ctx.clearRect(0, 0, w, h);
+
+  const config = document.getElementById("m3-config").value;
+  const nLines = parseInt(document.getElementById("m3-lines").value);
+  document.getElementById("lbl-m3-lines").textContent = nLines;
+
+  const poles = getPoles(config, w, h);
+  const north = poles.find(p => p.q > 0);
+  const south = poles.find(p => p.q < 0);
+
+  // Trazar líneas de campo desde polo Norte hacia Sur mediante integración de pasos
+  ctx.strokeStyle = "rgba(56, 189, 248, 0.72)";
+  ctx.lineWidth = 1.4;
+
+  for (let i = 0; i < nLines; i++) {
+    const angle = (i / nLines) * Math.PI * 2;
+    let x = north.x + Math.cos(angle) * 16;
+    let y = north.y + Math.sin(angle) * 16;
+
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    for (let step = 0; step < 190; step++) {
+      const { bx, by } = fieldAt(x, y, poles);
+      const mag = Math.hypot(bx, by);
+      if (mag < 1e-9) break;
+      const nx = x + (bx / mag) * 4.5;
+      const ny = y + (by / mag) * 4.5;
+      ctx.lineTo(nx, ny);
+
+      // Flecha indicadora de dirección a mitad del recorrido
+      if (step === 38) {
+        const ang = Math.atan2(by, bx);
+        ctx.save();
+        ctx.translate(nx, ny);
+        ctx.rotate(ang);
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath();
+        ctx.moveTo(5, 0);
+        ctx.lineTo(-4, -3.5);
+        ctx.lineTo(-4, 3.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+      x = nx; y = ny;
+      if (Math.hypot(x - south.x, y - south.y) < 15) break;
+      if (x < -40 || x > w + 40 || y < -40 || y > h + 40) break;
+    }
+    ctx.stroke();
+  }
+
+  // Dibujar cuerpo del imán según configuración
+  const cx = w / 2, cy = h / 2;
+  const leftIsN = magPolarity > 0;
+
+  if (config === "barra" || config === "electroiman") {
+    ctx.fillStyle = leftIsN ? "#ef4444" : "#2563eb";
+    ctx.fillRect(cx - 85, cy - 22, 85, 44);
+    ctx.fillStyle = leftIsN ? "#2563eb" : "#ef4444";
+    ctx.fillRect(cx, cy - 22, 85, 44);
+    ctx.strokeStyle = "#f8fafc";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(cx - 85, cy - 22, 170, 44);
+
+    if (config === "electroiman") {
+      // Espiras de cobre sobre el núcleo
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 3;
+      for (let x = cx - 68; x <= cx + 68; x += 17) {
+        ctx.beginPath();
+        ctx.moveTo(x - 4, cy - 26);
+        ctx.lineTo(x + 4, cy + 26);
+        ctx.stroke();
+      }
+    }
+
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 18px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(leftIsN ? "N" : "S", cx - 55, cy);
+    ctx.fillText(leftIsN ? "S" : "N", cx + 55, cy);
+  } else {
+    // Imán de herradura
+    ctx.lineWidth = 26;
+    ctx.lineCap = "butt";
+    ctx.strokeStyle = "#64748b";
+    ctx.beginPath();
+    ctx.arc(cx, cy + 20, 55, 0, Math.PI, false);
+    ctx.stroke();
+
+    // Brazos N y S
+    ctx.fillStyle = leftIsN ? "#ef4444" : "#2563eb";
+    ctx.fillRect(cx - 68, cy - 55, 26, 76);
+    ctx.fillStyle = leftIsN ? "#2563eb" : "#ef4444";
+    ctx.fillRect(cx + 42, cy - 55, 26, 76);
+
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 16px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(leftIsN ? "N" : "S", cx - 55, cy - 35);
+    ctx.fillText(leftIsN ? "S" : "N", cx + 55, cy - 35);
+  }
+
+  // Brújula interactiva
+  if (compassPos) {
+    const { bx, by } = fieldAt(compassPos.x, compassPos.y, poles);
+    const ang = Math.atan2(by, bx);
+    const deg = ((ang * 180 / Math.PI) + 360) % 360;
+    document.getElementById("compass-readout").textContent = `Brújula → Dirección de B: ${deg.toFixed(0)}°`;
+
+    ctx.save();
+    ctx.translate(compassPos.x, compassPos.y);
+    ctx.beginPath();
+    ctx.arc(0, 0, 18, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+    ctx.fill();
+    ctx.strokeStyle = "#f59e0b";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.rotate(ang);
+    // Punta Norte (roja)
+    ctx.fillStyle = "#ef4444";
+    ctx.beginPath();
+    ctx.moveTo(14, 0); ctx.lineTo(0, -4.5); ctx.lineTo(0, 4.5); ctx.closePath();
+    ctx.fill();
+    // Punta Sur (blanca)
+    ctx.fillStyle = "#e2e8f0";
+    ctx.beginPath();
+    ctx.moveTo(-14, 0); ctx.lineTo(0, -4.5); ctx.lineTo(0, 4.5); ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+const magCanvas = document.getElementById("canvas-magfield");
+function handleCompassMove(e) {
+  const rect = magCanvas.getBoundingClientRect();
+  const pt = e.touches ? e.touches[0] : e;
+  compassPos = { x: pt.clientX - rect.left, y: pt.clientY - rect.top };
+  drawMagField();
+}
+magCanvas.addEventListener("mousemove", handleCompassMove);
+magCanvas.addEventListener("touchmove", (e) => { e.preventDefault(); handleCompassMove(e); }, { passive: false });
+document.getElementById("m3-config").addEventListener("change", drawMagField);
+document.getElementById("m3-lines").addEventListener("input", drawMagField);
+document.getElementById("btn-m3-invert").addEventListener("click", () => { magPolarity *= -1; drawMagField(); });
+
+// Simulador de Toroide
+function updateToroid() {
+  const N = parseInt(document.getElementById("tor-n").value);
+  const I = parseFloat(document.getElementById("tor-i").value);
+  const r_cm = parseFloat(document.getElementById("tor-r").value);
+  const mur = parseFloat(document.getElementById("tor-core").value);
+
+  document.getElementById("lbl-tor-n").textContent = N;
+  document.getElementById("lbl-tor-i").textContent = `${I.toFixed(1)} A`;
+  document.getElementById("lbl-tor-r").textContent = `${r_cm.toFixed(1)} cm`;
+
+  const r_m = r_cm / 100;
+  const mu = CONST.MU_0 * mur;
+  const H = (N * I) / (2 * Math.PI * r_m);
+  const B = mu * H;
+
+  document.getElementById("out-tor-b").textContent = B >= 0.01 ? `${B.toFixed(3)} T` : `${(B * 1000).toFixed(3)} mT`;
+  document.getElementById("out-tor-h").textContent = `${H.toFixed(1)} A/m`;
+  document.getElementById("out-tor-mu").textContent = `${fmtSci(mu, 2)} T·m/A`;
+
+  drawToroidCanvas(N, I, r_cm, B);
+}
+
+function drawToroidCanvas(N, I, r_cm, B) {
+  const canvas = document.getElementById("canvas-toroid");
+  const info = prepCanvas(canvas);
+  if (!info) return;
+  const { ctx, w, h } = info;
+  ctx.clearRect(0, 0, w, h);
+
+  const cx = w / 2, cy = h / 2;
+  const Rmid = 45 + (r_cm / 25) * 68;
+  const thick = 26;
+
+  // Núcleo toroidal
+  ctx.beginPath();
+  ctx.arc(cx, cy, Rmid, 0, Math.PI * 2);
+  ctx.strokeStyle = "#334155";
+  ctx.lineWidth = thick * 2;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, Rmid + thick, 0, Math.PI * 2);
+  ctx.strokeStyle = "#64748b";
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, Rmid - thick, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Espiras de cobre
+  const coilsToDraw = Math.min(Math.max(Math.round(N / 14), 12), 54);
+  ctx.strokeStyle = "#f59e0b";
+  ctx.lineWidth = 2.2;
+  for (let i = 0; i < coilsToDraw; i++) {
+    const a = (i / coilsToDraw) * Math.PI * 2;
+    const x1 = cx + Math.cos(a) * (Rmid - thick - 3);
+    const y1 = cy + Math.sin(a) * (Rmid - thick - 3);
+    const x2 = cx + Math.cos(a) * (Rmid + thick + 3);
+    const y2 = cy + Math.sin(a) * (Rmid + thick + 3);
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+  }
+
+  // Líneas de campo B confinadas dentro del núcleo
+  const rings = [-10, 0, 10];
+  ctx.strokeStyle = "#38bdf8";
+  ctx.lineWidth = 1.6;
+  rings.forEach(dr => {
+    ctx.beginPath();
+    ctx.arc(cx, cy, Rmid + dr, 0, Math.PI * 2);
+    ctx.stroke();
+  });
+
+  // Flechas de dirección del campo B
+  for (let i = 0; i < 4; i++) {
+    const a = i * (Math.PI / 2) + 0.4;
+    const ax = cx + Math.cos(a) * Rmid;
+    const ay = cy + Math.sin(a) * Rmid;
+    ctx.save();
+    ctx.translate(ax, ay);
+    ctx.rotate(a + Math.PI / 2);
+    ctx.fillStyle = "#38bdf8";
+    ctx.beginPath();
+    ctx.moveTo(7, 0); ctx.lineTo(-5, -4); ctx.lineTo(-5, 4); ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  ctx.fillStyle = "#e2e8f0";
+  ctx.font = "bold 12px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(`B interior = ${B >= 0.01 ? B.toFixed(3) + " T" : (B * 1000).toFixed(2) + " mT"}`, cx, cy - 6);
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "11px sans-serif";
+  ctx.fillText("(B ≈ 0 fuera del toroide)", cx, cy + 12);
+}
+
+["tor-n", "tor-i", "tor-r", "tor-core"].forEach(id => document.getElementById(id).addEventListener("input", updateToroid));
+
+// Ciclo de Histéresis y Dominios Magnéticos
+let hystPrevH = 0;
+let hystBranch = 1; // +1 rama ascendente, -1 rama descendente
+let hystAnimId = null;
+
+function evalHystB(H, type, branch, T) {
+  // Si supera temperatura de Curie (770°C), se vuelve paramagnético lineal débil
+  if (T >= 770) return 0.002 * H;
+  const thermalFactor = Math.sqrt(Math.max(0, 1 - T / 770));
+  const Bsat = (type === "blando" ? 1.8 : 1.5) * thermalFactor;
+  const Hc = type === "blando" ? 10 : 42;
+  const scale = type === "blando" ? 22 : 28;
+  // Rama ascendente desplazada +Hc, descendente desplazada -Hc
+  const shift = branch > 0 ? Hc : -Hc;
+  return Bsat * Math.tanh((H - shift) / scale);
+}
+
+function drawHysteresisAndDomains() {
+  const type = document.getElementById("hyst-type").value;
+  const H = parseFloat(document.getElementById("hyst-h").value);
+  const T = parseFloat(document.getElementById("hyst-temp").value);
+
+  if (H > hystPrevH) hystBranch = 1;
+  else if (H < hystPrevH) hystBranch = -1;
+  hystPrevH = H;
+
+  document.getElementById("lbl-hyst-h").textContent = `${H} A/m`;
+  document.getElementById("lbl-hyst-temp").textContent = `${T} °C`;
+
+  const alertCurie = document.getElementById("curie-alert");
+  if (T >= 770) {
+    alertCurie.className = "alert error show";
+    alertCurie.innerHTML = "🔥 <strong>¡Temperatura de Curie superada (T ≥ 770 °C)!</strong> La agitación térmica destruye los dominios magnéticos: el material pierde su ferromagnetismo y se vuelve <strong>paramagnético</strong>.";
+  } else if (T >= 600) {
+    alertCurie.className = "alert warn show";
+    alertCurie.innerHTML = "⚠️ <strong>Cerca de T<sub>Curie</sub>:</strong> La magnetización de saturación B<sub>s</sub> disminuye notablemente por agitación térmica.";
+  } else {
+    alertCurie.className = "alert info show";
+    alertCurie.innerHTML = `Estado: <strong>Ferromagnético ${type}</strong> (T &lt; 770 °C). Los dominios magnéticos se orientan con el campo aplicado H.`;
+  }
+
+  // 1. Canvas de Histéresis
+  const cH = document.getElementById("canvas-hyst");
+  const infoH = prepCanvas(cH);
+  if (infoH) {
+    const { ctx, w, h } = infoH;
+    ctx.clearRect(0, 0, w, h);
+    const cx = w / 2, cy = h / 2;
+    const sx = (w - 80) / 200; // H de -100 a 100
+    const sy = (h - 70) / 4.2; // B de -2.1 a 2.1
+
+    // Ejes H y B
+    ctx.strokeStyle = "#475569";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(25, cy); ctx.lineTo(w - 25, cy);
+    ctx.moveTo(cx, 20); ctx.lineTo(cx, h - 20);
+    ctx.stroke();
+
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "11px sans-serif";
+    ctx.fillText("H (+)", w - 38, cy - 6);
+    ctx.fillText("B (+T)", cx + 6, 26);
+
+    // Dibujar ambas ramas del ciclo
+    function drawBranch(br, color) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let hh = -100; hh <= 100; hh += 2) {
+        const bb = evalHystB(hh, type, br, T);
+        const px = cx + hh * sx;
+        const py = cy - bb * sy;
+        if (hh === -100) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+    drawBranch(1, "#38bdf8");
+    drawBranch(-1, "#a78bfa");
+
+    // Marcar Br y Hc si está debajo de Curie
+    if (T < 770) {
+      const Br = evalHystB(0, type, -1, T);
+      const Hc = type === "blando" ? 10 : 42;
+      ctx.fillStyle = "#22c55e";
+      ctx.beginPath(); ctx.arc(cx, cy - Br * sy, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.font = "bold 11px sans-serif";
+      ctx.fillText(`Bᵣ=${Br.toFixed(2)}T`, cx + 7, cy - Br * sy - 4);
+
+      ctx.fillStyle = "#ef4444";
+      ctx.beginPath(); ctx.arc(cx - Hc * sx, cy, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillText(`-H꜀`, cx - Hc * sx - 16, cy + 16);
+    }
+
+    // Punto activo
+    const curB = evalHystB(H, type, hystBranch, T);
+    ctx.beginPath();
+    ctx.arc(cx + H * sx, cy - curB * sy, 7, 0, Math.PI * 2);
+    ctx.fillStyle = "#f59e0b";
+    ctx.fill();
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "bold 12px sans-serif";
+    ctx.fillText(`B actual = ${curB.toFixed(2)} T`, 16, 22);
+  }
+
+  // 2. Canvas de Dominios Magnéticos
+  const cD = document.getElementById("canvas-domains");
+  const infoD = prepCanvas(cD);
+  if (infoD) {
+    const { ctx, w, h } = infoD;
+    ctx.clearRect(0, 0, w, h);
+
+    const cols = 6, rows = 4;
+    const cellW = (w - 40) / cols;
+    const cellH = (h - 50) / rows;
+    const curB = evalHystB(H, type, hystBranch, T);
+    const align = T >= 770 ? 0 : Math.min(Math.abs(curB) / 1.6, 1);
+    const targetAng = curB >= 0 ? 0 : Math.PI;
+
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "bold 12px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("Microestructura de Dominios Magnéticos", w / 2, 18);
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const x0 = 20 + c * cellW;
+        const y0 = 30 + r * cellH;
+        ctx.strokeStyle = "#334155";
+        ctx.strokeRect(x0, y0, cellW, cellH);
+
+        // Ángulo determinista pseudorandom por celda mezclado con alineación
+        const seedAng = ((r * 7 + c * 13) % 12) * (Math.PI / 6);
+        const ang = seedAng * (1 - align) + targetAng * align;
+
+        const cx = x0 + cellW / 2;
+        const cy = y0 + cellH / 2;
+        const len = Math.min(cellW, cellH) * 0.34;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(ang);
+        ctx.strokeStyle = T >= 770 ? "#ef4444" : (align > 0.65 ? "#22c55e" : "#38bdf8");
+        ctx.fillStyle = ctx.strokeStyle;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(-len, 0); ctx.lineTo(len, 0);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(len + 3, 0); ctx.lineTo(len - 5, -4); ctx.lineTo(len - 5, 4); ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+  }
+}
+
+["hyst-type", "hyst-h", "hyst-temp"].forEach(id => {
+  document.getElementById(id).addEventListener("input", drawHysteresisAndDomains);
+});
+
+document.getElementById("btn-hyst-anim").addEventListener("click", () => {
+  if (hystAnimId) {
+    cancelAnimationFrame(hystAnimId);
+    hystAnimId = null;
+    document.getElementById("btn-hyst-anim").textContent = "▶ Animar Ciclo Completo";
+    return;
+  }
+  document.getElementById("btn-hyst-anim").textContent = "⏹ Detener Animación";
+  let phase = 0;
+  function step() {
+    phase += 0.04;
+    const Hval = Math.round(Math.sin(phase) * 100);
+    document.getElementById("hyst-h").value = Hval;
+    drawHysteresisAndDomains();
+    if (phase < Math.PI * 2.5) {
+      hystAnimId = requestAnimationFrame(step);
+    } else {
+      hystAnimId = null;
+      document.getElementById("btn-hyst-anim").textContent = "▶ Animar Ciclo Completo";
+    }
+  }
+  hystAnimId = requestAnimationFrame(step);
+});
+
+/* ============================================================================
+   MÓDULO 4: INTEGRADOR SISTÉMICO INDUSTRIAL
+   ============================================================================ */
+const CORES = {
+  iron:    { name: "Hierro Dulce",    mur: 2000, bsat: 2.1,  tc: 770 },
+  sisteel: { name: "Acero al Silicio",mur: 4000, bsat: 1.9,  tc: 740 },
+  ferrite: { name: "Ferrita Mn-Zn",   mur: 600,  bsat: 0.45, tc: 210 },
+  air:     { name: "Aire",            mur: 1,    bsat: 999,  tc: 9999 }
+};
+
+function runIntegrator() {
+  const wireName = document.getElementById("int-wire").value;
+  const d_mm = parseFloat(document.getElementById("int-d").value);
+  const T = parseFloat(document.getElementById("int-t").value);
+  const V = parseFloat(document.getElementById("int-v").value);
+  const N = parseInt(document.getElementById("int-n").value);
+  const r_cm = parseFloat(document.getElementById("int-r").value);
+  const core = CORES[document.getElementById("int-core").value];
+  const err = document.getElementById("int-err");
+  err.classList.remove("show");
+
+  if ([d_mm, T, V, N, r_cm].some(v => isNaN(v)) || d_mm <= 0 || V <= 0 || N <= 0 || r_cm <= 0) {
+    err.textContent = "Error: Verifica que diámetro, voltaje, espiras y radio sean valores positivos.";
+    err.classList.add("show");
+    return;
+  }
+
+  // Módulo 2: Resistividad a temperatura T y resistencia del bobinado
+  const mat = MATERIALS.find(m => m.name.startsWith(wireName));
+  const rhoT = calcRhoAtT(mat, T);
+  const L = N * 0.12; // 12 cm promedio por espira
+  const A_mm2 = Math.PI * Math.pow(d_mm / 2, 2);
+  const A_m2 = A_mm2 * 1e-6;
+  const RT = rhoT * (L / A_m2);
+
+  // Módulo 1: Ley de Ohm, Densidad de Corriente y Potencia Joule
+  const I = V / RT;
+  const J_amm2 = I / A_mm2;
+  const P = I * I * RT;
+
+  // Módulo 3: Campo magnético en toroide con verificación de Curie y Saturación
+  const curieExceeded = T >= core.tc;
+  const effMur = curieExceeded ? 1 : core.mur;
+  const B_linear = (CONST.MU_0 * effMur * N * I) / (2 * Math.PI * (r_cm / 100));
+  const saturated = !curieExceeded && B_linear > core.bsat;
+  const B_real = saturated ? core.bsat : B_linear;
+
+  document.getElementById("res-int-l").textContent = `${L.toFixed(1)} m`;
+  document.getElementById("res-int-rt").textContent = `${RT.toFixed(3)} Ω`;
+  document.getElementById("res-int-i").textContent = `${I.toFixed(2)} A`;
+  document.getElementById("res-int-j").textContent = `${J_amm2.toFixed(2)} A/mm²`;
+  document.getElementById("res-int-p").textContent = `${P.toFixed(1)} W`;
+  document.getElementById("res-int-b").textContent = B_real >= 0.01 ? `${B_real.toFixed(3)} T` : `${(B_real * 1000).toFixed(2)} mT`;
+
+  // Diagnóstico térmico-eléctrico (Módulos 1 y 2)
+  const dTherm = document.getElementById("int-diag-thermal");
+  if (J_amm2 > 6) {
+    dTherm.className = "alert error show";
+    dTherm.innerHTML = `⚠️ <strong>Sobrecarga Eléctrica (Módulos 1 y 2):</strong> J = ${J_amm2.toFixed(1)} A/mm² supera el límite seguro (6 A/mm²). Disipa ${P.toFixed(0)} W; aumenta el diámetro del cable, usa Cobre/Plata o reduce el voltaje.`;
+  } else {
+    dTherm.className = "alert success show";
+    dTherm.innerHTML = `✅ <strong>Diseño Eléctrico Seguro (Módulos 1 y 2):</strong> Densidad J = ${J_amm2.toFixed(2)} A/mm² dentro de norma industrial con pérdidas Joule controladas (${P.toFixed(1)} W).`;
+  }
+
+  // Diagnóstico magnético (Módulo 3)
+  const dMag = document.getElementById("int-diag-mag");
+  if (curieExceeded) {
+    dMag.className = "alert error show";
+    dMag.innerHTML = `🔥 <strong>Falla Magnética por Temperatura de Curie (Módulo 3):</strong> T = ${T} °C ≥ T<sub>C</sub> (${core.tc} °C) de ${core.name}. El núcleo perdió su ferromagnetismo (μᵣ cayó a ~1).`;
+  } else if (saturated) {
+    dMag.className = "alert warn show";
+    dMag.innerHTML = `⚠️ <strong>Núcleo en Saturación Magnética (Módulo 3):</strong> El campo teórico (${B_linear.toFixed(2)} T) excede B<sub>sat</sub> = ${core.bsat} T de ${core.name}. El campo real se limita a ~${core.bsat} T; reducir corriente ahorrará energía.`;
+  } else {
+    dMag.className = "alert success show";
+    dMag.innerHTML = `✅ <strong>Operación Magnética Óptima (Módulo 3):</strong> El núcleo de ${core.name} opera en su zona lineal sin saturación ni riesgo de Curie.`;
+  }
+}
+document.getElementById("btn-calc-int").addEventListener("click", runIntegrator);
+
+/* ============================================================================
+   INICIALIZACIÓN GENERAL
+   ============================================================================ */
+function redrawAll() {
+  drawOhmicChart();
+  updateWireCalc();
+  updateTempSim();
+  drawMagField();
+  updateToroid();
+  drawHysteresisAndDomains();
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  updateSim1Readouts();
+  loadExercise();
+  initModule2Selects();
+  renderMaterialsTable();
+  runIntegrator();
+  redrawAll();
+  requestAnimationFrame(animLoop);
+});
+</script>
+</body>
+</html>
